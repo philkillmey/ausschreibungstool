@@ -3,9 +3,11 @@
 import { writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
 import '../filter.js';
+import '../lesen.js';
 
 const API = 'https://oeffentlichevergabe.de/api/';
-const ZIEL = new URL('../daten/ausschreibungen.js', import.meta.url);
+// Der Starter gibt einen eigenen Speicherort vor
+const ZIEL = process.env.ZIEL || new URL('../daten/ausschreibungen.js', import.meta.url);
 const { pruefe, REGIONEN } = globalThis.VergabeFilter;
 const ALLE = Object.keys(REGIONEN), jetzt = new Date();
 const zurueck = Number(process.argv[2] ?? 45);
@@ -60,20 +62,6 @@ for (const m of [verfahren, beendet]) for (const r of m.values())
   for (const a of [...(r.parties ?? []).map(p => p.address), ...(r.tender?.items ?? []).map(i => i.deliveryAddress)])
     if (/^\d{5}$/.test(a?.postalCode) && REGIONEN[a.region]) (plz[a.postalCode] ??= {})[a.region] = (plz[a.postalCode][a.region] ?? 0) + 1;
 const kreis = p => Object.entries(plz[p] ?? {}).sort((a, b) => b[1] - a[1])[0]?.[0];
-// Deutsche Ortszeit in ISO, Sommerzeit berücksichtigt
-function ortszeit(tag, zeit) {
-  const [d, m, y] = tag.split('.'), roh = `${y}-${m}-${d}T${zeit}:00`;
-  const std = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', timeZoneName: 'longOffset' }).format(new Date(roh + 'Z')).match(/[+-]\d\d:\d\d/)?.[0] ?? '+01:00';
-  return roh + std;
-}
-function fristAusText(s) {
-  // Trifft "Angebotsfrist: 06.01.2027, 15:00 Uhr" und die mehrzeilige Form "Ablauf der Angebotsfrist / am: / 06.01.2027 / um: / 15:00"
-  const suche = start => [...new Set([...s.matchAll(new RegExp(start + String.raw`(?:(?!Bindefrist|Eröffnung)[^\d]){0,60}?(\d\d\.\d\d\.\d{4})[^\d]{1,12}(\d\d:\d\d)`, 'g'))].map(m => ortszeit(m[1], m[2])))].sort();
-  // Bei zweistufigen Verfahren zählt zuerst die Frist für den Teilnahmeantrag
-  const antrag = suche('(?:Eingang der Anträge auf Teilnahme|Teilnahmefrist)'), e = antrag.length ? antrag : suche('(?:Eingang der Angebote|Angebotsfrist)');
-  return { frist: e.find(x => new Date(x) > jetzt) ?? e.at(-1), mehrere: e.length > 1, teilnahme: antrag.length > 0 };
-}
-
 const treffer = [];
 for (const r of verfahren.values()) {
   const t = r.tender ?? {};
@@ -94,6 +82,8 @@ for (const r of verfahren.values()) {
       nuts: nuts.length ? nuts : [k.region].filter(Boolean), cpv,
       verfahren: VERFAHREN[t.procurementMethodDetails] ?? 'Verfahren mit Vorauswahl oder Verhandlung',
       text: los.description ?? t.description ?? '',
+      // Schätzwert des Auftraggebers. Der Gesamtwert gilt nur, wenn es nicht mehrere Lose gibt.
+      wert: (los.value ?? (t.lots.length === 1 ? t.value : null))?.amount || undefined,
       url: (t.documents ?? []).find(d => !d.relatedLots || d.relatedLots.includes(los.id))?.url
     };
     if (x.nuts.every(n => n === 'DED')) {
@@ -119,8 +109,8 @@ for (const t of treffer) {
   };
   t.frist = frist('TenderSubmissionDeadlinePeriod');
   if (!t.frist) { t.frist = frist('ParticipationRequestReceptionPeriod'); if (t.frist) t.teilnahme = true; }
-  if (!t.frist) { const f = fristAusText(t.text); if (f.frist) { t.frist = f.frist; t.fristText = f.mehrere ? 'mehrere' : 'text'; if (f.teilnahme) t.teilnahme = true; } }
-  t.nummer = /(?:Vergabenummer|Vergabenr\.?|Vergabe-Nr\.?):\s*([^\s;]+)/.exec(t.text)?.[1];
+  if (!t.frist) { const f = globalThis.Lesen.fristAusText(t.text, jetzt); if (f.frist) { t.frist = f.frist; t.fristText = f.art; if (f.teilnahme) t.teilnahme = true; } }
+  t.nummer = globalThis.Lesen.nummer(t.text);
   // Die Verzeichnis-Links von evergabe.de sind in den Daten defekt, der richtige Link steht im Text
   if (/evergabe\.de\/auftraege\/suche/.test(t.url ?? '')) t.url = /https:\/\/www\.evergabe\.de\/unterlagen\/[\w-]+/.exec(t.text)?.[0];
   t.aufgehoben = /aufgehoben wurde/.test(t.text);

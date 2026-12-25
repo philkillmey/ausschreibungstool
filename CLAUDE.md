@@ -3,10 +3,15 @@
 Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im Raum Dresden und Chemnitz: passende Ausschreibungen finden, kalkulieren, Angebots-PDF erstellen. Antworte auf Deutsch, der Nutzer ist Designer und kein Entwickler: Schritte einfach erklären.
 
 ## Stand
-- `index.html`: die komplette App, ohne Build-Schritt. Im Browser öffnen genügt.
+- `Start Mac.command` / `Start Windows.bat`: starten `server.mjs` per Doppelklick und öffnen das Tool im Browser. Braucht Node.js ab Version 20.
+- `server.mjs`: läuft nur lokal (127.0.0.1), prüft beim Start und alle 6 Stunden alle Quellen, speichert in `daten/lokal/` (nicht im Repository).
+- `werkzeuge/webseite-pruefen.mjs`: liest vom Nutzer eingetragene Webseiten, RSS-Feeds und PDFs. Beachtet robots.txt und gibt sich nicht als Browser aus. Lehnt eine Seite ab (Chemnitz: 403), wird das angezeigt und nicht umgangen.
+- `lesen.js`: Fristen, Vergabenummern, Positionen aus Text, GAEB XML und PDF. Gilt für App, Abruf und Webseiten-Prüfung.
+- `tests/lesen.test.mjs`: Aufruf `node --test tests/lesen.test.mjs`.
+- `index.html`: die komplette App, ohne Build-Schritt. Lässt sich auch direkt öffnen, dann ohne Webseiten-Prüfung.
 - `filter.js`: Regeln, welche Bekanntmachung passt (Region, CPV-Nummern, Wörter). Gilt für App und Abrufskript.
 - `werkzeuge/ausschreibungen-holen.mjs`: holt echte Bekanntmachungen und überschreibt `daten/ausschreibungen.js`. Aufruf: `node werkzeuge/ausschreibungen-holen.mjs 45` (in der Cloud-Umgebung mit `NODE_USE_ENV_PROXY=1` davor).
-- `lib/`: jsPDF 2.5.2 und jsPDF-AutoTable 3.8.4 für das PDF (MIT-Lizenz).
+- `lib/`: fremde Bausteine, siehe `lib/LIZENZEN.md`.
 - `daten/preisbasis.csv` und `daten/beispiel-lv.csv`: Einfügevorlagen für die Textfelder, werden nicht automatisch gelesen.
 - Echt sind nur die Ausschreibungen. Preise, Zeiten und der Beispielauftrag sind erfunden.
 
@@ -21,7 +26,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `P`: Preisbasis (Schlüssel, Beschriftung, Startwert). `LV`: Beispielpositionen.
 - `RX` und `read()`: erkennen Maße, Material, Uw, RC 2 und Glas per Textregeln. Korrekturen des Nutzers liegen in `pos.o` und haben Vorrang.
 - `calc()`: Preis je Position und Liste offener Punkte (`bad`).
-- `drawList()`: Auftragsliste. `pdf()`: Angebots-PDF. `abw()`: Abweichungen vom LV-Text.
+- `drawList()`: Tabelle mit Ablagen (offen, PDF erstellt, Papierkorb, aussortiert) und Filter nach Art. `wert()`: Auftragswert. `angebot()`: Freigabe-Fenster. `infoblatt()`: Übersichts-PDF, kein Angebot. `pdf()`: Angebots-PDF. `abw()`: Abweichungen vom LV-Text.
 - `draw()`: zeichnet alles neu. Zustand `S` liegt im localStorage, je Auftrag unter `S.jobs`.
 
 ## Rechenweg
@@ -39,12 +44,13 @@ Prüfwert mit den Startwerten: 55.752,76 € netto bei 2 offenen Positionen (01.
 
 - Weicht die Kalkulation vom LV-Text ab, steht das in der Freigabe und im PDF.
 - Das PDF trägt „ENTWURF, NICHT ABGEBEN“, solange Beispielpreise oder der Beispielauftrag im Spiel sind.
+- Der Auftragswert „grob“ ist Stückzahl mal Richtpreis. Richtpreise und Gewinnanteil dienen nur der Übersicht und fließen nie in ein Angebot.
 - Keine Ausschreibung verschwindet still: Aussortierte bleiben mit Grund einsehbar.
 
 ## Nächste Schritte
-1. Abruf täglich automatisch laufen lassen.
+1. Leistungen mit der Webseite des Betriebs abgleichen und `ARTEN` in `filter.js` anpassen.
 2. Mit dem Kalkulator der Firma klären: Stimmt der Rechenweg? Welche Preisfaktoren fehlen (Profil, Beschlag, Farbe, Gerüst)? Welche Software nutzen sie?
 3. Preisbasis mit echten Werten füllen und gegen ein altes, bereits kalkuliertes Angebot prüfen.
-4. GAEB X83 einlesen, X84 ausgeben. Nur mit echten Beispieldateien entwickeln und die Ausgabe mit einem GAEB-Prüfprogramm testen.
+4. GAEB: Das Einlesen von X81/X83 ist nur mit einer selbst gebauten Datei getestet, mit echten Dateien prüfen. X84-Ausgabe nur mit echten Beispieldateien entwickeln und mit einem GAEB-Prüfprogramm testen.
 5. Lange LV-Texte per KI auslesen, mit Anzeige der Fundstelle.
 6. Formblätter 213 und 221 bis 223, danach Preisanfragen an Lieferanten.

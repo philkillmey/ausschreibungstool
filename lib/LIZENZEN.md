@@ -1,0 +1,3 @@
+- jsPDF 2.5.2 und jsPDF-AutoTable 3.8.4: MIT (PDF schreiben)
+- PDF.js 3.11.174, Mozilla: Apache 2.0 (PDF lesen). Immer mit `isEvalSupported: false` aufrufen, wegen der Lücke CVE-2024-4367.
+- fflate 0.8.2: MIT (ZIP, Word und Excel öffnen)
