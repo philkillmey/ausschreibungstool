@@ -7,7 +7,7 @@ import '../filter.js';
 import '../lesen.js';
 
 const require = createRequire(import.meta.url), { WORT, NAHE } = globalThis.VergabeFilter, L = globalThis.Lesen;
-const AGENT = 'Ausschreibungstool/1.0', MAX_LINKS = 30, MAX_MB = 15;
+export const AGENT = 'Ausschreibungstool/1.0', MAX_LINKS = 30, MAX_MB = 15;
 const schlaf = ms => new Promise(f => setTimeout(f, ms));
 let pdfjs;
 async function pdfText(b) {
@@ -33,7 +33,7 @@ async function lade(url) {
   return { art: /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*<(?:rss|feed|rdf:RDF)/s.test(s) ? 'rss' : 'html', text: s, url: r.url };
 }
 // robots.txt: Regeln für alle Programme (*) und für uns
-async function erlaubnis(origin) {
+export async function erlaubnis(origin) {
   let txt = '';
   try { const r = await fetch(origin + '/robots.txt', { headers: { 'user-agent': AGENT }, signal: AbortSignal.timeout(15000) }); if (r.ok && !/html/.test(r.headers.get('content-type') ?? '')) txt = await r.text(); } catch { /* keine Regeln erreichbar */ }
   const regeln = []; let pause = 1, gilt = false, kopf = false;

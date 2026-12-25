@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { pruefeWebseite } from './werkzeuge/webseite-pruefen.mjs';
+import { holeUnterlagen } from './werkzeuge/unterlagen-holen.mjs';
 
 const ORDNER = path.dirname(fileURLToPath(import.meta.url)), LOKAL = process.env.DATEN || path.join(ORDNER, 'daten', 'lokal');
 const PORT = Number(process.env.PORT ?? 4173), STUNDEN = 6;
@@ -69,6 +70,12 @@ const server = createServer(async (req, res) => {
         const obj = x => x && typeof x === 'object' && !Array.isArray(x);
         if (!obj(d.p) || !obj(d.own) || !obj(d.fi) || !Array.isArray(d.kat) || !Number.isFinite(d.stand)) return antwort(400, { fehler: 'Firmendaten unvollständig' });
         firma = { stand: d.stand, p: d.p, own: d.own, kat: d.kat, fi: d.fi }; await schreib('firma.json', firma); return antwort(200, { ok: true });
+      }
+      if (weg === '/api/unterlagen') {
+        let u; try { u = await holeUnterlagen(String(d.url)); } catch (e) { return antwort(502, { fehler: /fetch failed|timeout|aborted/i.test(e.message) ? 'Die Plattform ist gerade nicht erreichbar. Bitte später noch einmal versuchen.' : e.message }); }
+        const name = String(d.name || 'Ausschreibung').replace(/[^\wäöüÄÖÜß -]+/g, ' ').trim().slice(0, 80) + ` Version ${u.version}.zip`;
+        await mkdir(pfad('unterlagen'), { recursive: true }); await writeFile(path.join(pfad('unterlagen'), name), u.zip);
+        return antwort(200, { version: u.version, datum: u.datum, ablage: 'daten/lokal/unterlagen/' + name, dateien: u.lv.map(f => ({ name: f.name, daten: f.daten.toString('base64') })) });
       }
       if (weg === '/api/pruefen') { allesPruefen(); return antwort(200, status()); }
       if (weg === '/api/quelle') {

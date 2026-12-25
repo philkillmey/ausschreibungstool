@@ -125,5 +125,39 @@ globalThis.Lesen = (() => {
     await dok.destroy();
     return { text: seiten.join('\n'), gekuerzt };
   }
-  return { ortszeit, fristAusText, nummer, sauber, positionen, umfang, liste, gaeb, pdf, norm };
+  // Welche Leistung meint eine Position? Der Kurztext entscheidet, denn im Langtext einer Tür stehen auch
+  // Türschließer, Wandarten und Nachweise. Was keinen passenden Preis hat, wird „eigen“ mit Begründung.
+  const TUER = /t(?:ü|ue)r(?:e|en)?(?![a-zäöüß])|t(?:ü|ue)r-?(?:element|anlage|blatt mit zarge)/i;
+  const FENSTER = /(?<!dach)fenster(?:elemente?n?|anlagen?|t[üu]r(?:en?)?|n|s)?(?![a-zäöüß])/i;
+  const NEBEN = /^\W*(?:zulage|mehrpreis|aufpreis|bedarfsposition zulage|baustellen|bemusterung|muster|werk(?:statt)?-?(?:planung|zeichnung)|technische bearbeitung|dokumentation|revision|statische?|nachweise?|wartung|reinigung|wiedereinbau|wieder einbau|anstrich|stundenl|facharbeiter|helfer|monteur|ger[üu]st|schutz(?!t)|t[üu]r-?(?:schlie|stopp|zarge|dr[üu]ck|puffer|band|b[äa]nder|spion|schild|blatt(?! mit))|oben-?t[üu]rschl|dr[üu]cker|profilzylinder|schlie(?:ß|ss)|zarge|beschl[äa]g)/i;
+  function leistung(text, einheit) {
+    const kurz = text.replace(/\u00ad/g, '').trim().split(/(?<!\b(?:m|u|f|z|o|d|ca|inkl|einschl|incl|flg|fl|kompl|bzw|ggf|evtl|vorh|best|teilig|Gl|Alu))\.\s+(?=[A-ZÄÖÜ])/)[0].slice(0, 160), eigen = (grund, art) => ({ typ: 'eigen', grund, art });
+    const alt = /demontage|demontieren|\bausbau(?:en)?\b|abbruch|abbrechen|r[üu]ckbau/i.exec(kurz), F = FENSTER.exec(kurz), T = TUER.exec(kurz);
+    if (NEBEN.test(kurz)) return eigen('Für diese Nebenleistung ist kein Preis hinterlegt.');
+    const gross = /(?<!\d)(?:[3-9]|1\d)\s?-\s?teilig|seitenteil/i.test(kurz) || !!T && !F && /zwei-?\s?fl|\b2-?\s?fl/i.test(kurz);
+    if (alt && gross) return eigen('Für die Demontage großer oder mehrteiliger Elemente ist kein Preis hinterlegt.', 'Demontage');
+    if (alt && !(/^\W*[\wäöüß-]*(?:fenster|t[üu]ren?)\b/i.test(kurz) && /(?:einschl|inkl|mit|samt)[^,]*$/i.test(kurz.slice(0, alt.index)))) return T && !F ? { typ: 'demontage', was: 'tuer' } : !kurz.replace(alt[0], '').trim() || F || /element/i.test(kurz) ? { typ: 'demontage' } : eigen('Für diese Demontage ist kein Preis hinterlegt.');
+    if (/fensterb[aä]nk(?:e|en)?(?![a-zäöüß])/i.test(kurz)) return /au(?:ß|ss)en/i.test(kurz) ? eigen('Für Außenfensterbänke ist kein Preis hinterlegt.') : { typ: 'bank' };
+    if (/roll+[aä]den/i.test(kurz)) return { typ: 'rollladen' };
+    if (F && (!T || F.index <= T.index)) return { typ: 'fenster' };
+    if (!T) return einheit === 'psch' || einheit === 'h' ? eigen('Für diese Leistung ist kein Preis hinterlegt.') : FENSTER.test(text) ? { typ: '' } : eigen('Das Tool erkennt hier kein Fenster, keine Tür und keinen Rollladen.');
+    if (gross) return eigen('Für Türanlagen mit Seitenteilen ist kein Preis hinterlegt.', 'Türanlage');
+    const kl = /(?:\bT|\bEI2?)\s?-?\s?(30|60|90)(?!\d)/i.exec(kurz)?.[1] ?? (/feuer|brandschutz/i.test(kurz) ? /(?:\bT|\bEI2?)\s?-?\s?(30|60|90)(?!\d)/i.exec(text)?.[1] : undefined);
+    const mat = /holz-?\s?alu/i.test(kurz) ? 'holzalu' : /\bstahl|metall-?blech/i.test(kurz) ? 'stahl' : /\balu/i.test(kurz) ? 'alu' : /glast[üu]r|ganzglas/i.test(kurz) ? 'glas' : /holz|r[öo]hrenspan|\bHPL|\bCPL/i.test(kurz) ? 'holz' : /kunststoff/i.test(kurz) ? 'kunststoff' : '';
+    const zwei = /zwei-?\s?fl|\b2-?\s?fl|\bT\s?-?\s?\d0\s*-\s*2(?!\d)/i.test(kurz), schutz = kl || /feuer|brandschutz|rauchschutz|\bRS\b/i.test(kurz), M = { alu: 'aus Aluminium', holz: 'aus Holz', holzalu: 'in Holz-Alu', glas: 'aus Glas', kunststoff: 'aus Kunststoff' };
+    if (schutz) {
+      if (zwei) return eigen('Für zweiflüglige Schutztüren ist kein Preis hinterlegt.', 'Feuerschutztür');
+      if (!kl) return /rauchschutz|\bRS\b/i.test(kurz) ? eigen('Für reine Rauchschutztüren ist kein Preis hinterlegt.', 'Rauchschutztür') : { typ: 'brandtuer', kl: '' };
+      const m = mat || (/\bstahl-?(?:feuer|t[üu]r|brand)/i.test(text) ? 'stahl' : '');
+      if (m !== 'stahl' || kl === '60') return eigen(`Für Feuerschutztüren ${kl === '60' ? 'T60' : M[m] ?? 'ohne Materialangabe'} ist kein Preis hinterlegt.`, 'Feuerschutztür');
+      return { typ: 'brandtuer', kl };
+    }
+    const aussen = /au(?:ß|ss)en|haust|eingangst/i.test(kurz), innen = /innen|zimmer|b[üu]ro|\bWC/i.test(kurz) && !aussen;
+    if (zwei) return eigen('Für zweiflüglige Türen ist kein Preis hinterlegt.', innen ? 'Innentür' : 'Tür');
+    if (mat === 'stahl') return { typ: 'stahltuer' };
+    if (aussen) return { typ: 'tuer' };
+    if (innen || mat === 'holz') return !mat || mat === 'holz' ? { typ: 'innentuer' } : eigen(`Für Innentüren ${M[mat]} ist kein Preis hinterlegt.`, 'Innentür');
+    return eigen('Aus dem Text geht nicht hervor, ob es eine Haustür oder eine Innentür ist.', 'Tür');
+  }
+  return { leistung, ortszeit, fristAusText, nummer, sauber, positionen, umfang, liste, gaeb, pdf, norm };
 })();

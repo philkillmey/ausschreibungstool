@@ -6,6 +6,8 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `Start Mac.command` / `Start Windows.bat`: starten `server.mjs` per Doppelklick und öffnen das Tool im Browser. Braucht Node.js ab Version 20.
 - `server.mjs`: läuft nur lokal (127.0.0.1), prüft beim Start und alle 6 Stunden alle Quellen, speichert in `daten/lokal/` (nicht im Repository).
 - `werkzeuge/webseite-pruefen.mjs`: liest vom Nutzer eingetragene Webseiten, RSS-Feeds und PDFs. Beachtet robots.txt und gibt sich nicht als Browser aus. Lehnt eine Seite ab (Chemnitz: 403), wird das angezeigt und nicht umgangen.
+- `werkzeuge/unterlagen-holen.mjs`: lädt bei sachsen-vergabe.de (Staatsbetrieb SIB) die Vergabeunterlagen, neueste Version, und reicht das LV an die App. Erlaubt laut Teilnahmebedingungen Stand 01/2022 (geprüft 25.12.2026), keine robots.txt. Nur mit Starter, das ganze Archiv landet in `daten/lokal/unterlagen/`. Andere Plattformen erst nach Prüfung ihrer Bedingungen.
+- `leistung()` in `lesen.js`: ordnet jede Position nach dem Kurztext ein. Unbekanntes wird „Sonstiges“ mit Begründung, nie der nächstbeste Preis. An echten X83-Dateien vom SIB geprüft.
 - `lesen.js`: Fristen, Vergabenummern, Positionen aus Text, GAEB XML und PDF. Gilt für App, Abruf und Webseiten-Prüfung.
 - `tests/lesen.test.mjs`: Aufruf `node --test tests/lesen.test.mjs`.
 - `index.html`: die komplette App, ohne Build-Schritt. Lässt sich auch direkt öffnen, dann ohne Webseiten-Prüfung.
@@ -56,6 +58,6 @@ Prüfwert mit den Startwerten: 62.938,66 € netto bei 2 offenen Positionen (01.
 1. Leistungen mit der Webseite des Betriebs abgleichen und `ARTEN` in `filter.js` anpassen.
 2. Mit dem Kalkulator der Firma klären: Stimmt der Rechenweg? Welche Preisfaktoren fehlen (Profil, Beschlag, Farbe, Gerüst)? Welche Software nutzen sie?
 3. Preisbasis mit echten Werten füllen und gegen ein altes, bereits kalkuliertes Angebot prüfen.
-4. GAEB: Das Einlesen von X81/X83 ist nur mit einer selbst gebauten Datei getestet, mit echten Dateien prüfen. X84-Ausgabe nur mit echten Beispieldateien entwickeln und mit einem GAEB-Prüfprogramm testen.
+4. GAEB: X83 ist mit vier echten Dateien vom SIB getestet, X81 noch nicht. X84-Ausgabe nur mit echten Beispieldateien entwickeln und mit einem GAEB-Prüfprogramm testen.
 5. Lange LV-Texte per KI auslesen, mit Anzeige der Fundstelle.
 6. Formblätter 213 und 221 bis 223, danach Preisanfragen an Lieferanten.

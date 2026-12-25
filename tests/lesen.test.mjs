@@ -51,3 +51,39 @@ test('Webseite prüfen', async t => {
   await assert.rejects(pruefeWebseite(u('/geheim/x'), {}, jetzt), /robots/);
   await assert.rejects(pruefeWebseite(u('/zu'), {}, jetzt), /lehnt automatische/);
 });
+
+test('Türarten: nur Haustüren bekommen den Haustürpreis', () => {
+  const a = (t, e) => { const r = L.leistung(t, e); return [r.typ, r.kl, r.was].filter(Boolean).join(' '); };
+  assert.equal(a('Stahltüre T 30 - 1, RS, 940/1970, UZ, WD 205 mm. Liefern und Montage einer Stahl-Feuerschutztüre T30-1 RS'), 'brandtuer 30');
+  assert.equal(a('Stahltür T90-1, 1010/2135. Fenster in der Nähe'), 'brandtuer 90');
+  assert.equal(a('Stahltüre T 30 - 2, RS, 1800/2100'), 'eigen');
+  assert.equal(a('Alu-Innentür T30-1 RS mit Verglasung'), 'eigen');
+  assert.equal(a('Alu-Innentür, 1010/2135'), 'eigen');
+  assert.equal(a('Holz-Innentür, 885/2135. Zarge: Stahl-Umfassungszarge'), 'innentuer');
+  assert.equal(a('Stahltür, 1010/2010'), 'stahltuer');
+  assert.equal(a('Haustür aus Aluminium, Breite 1100 mm'), 'tuer');
+  assert.equal(a('Tür, 1010/2010'), 'eigen');
+  assert.equal(a('Türschließer für Haustür'), 'eigen');
+  assert.equal(a('Baustelleneinrichtung. Einrichten für den Einbau der Türen', 'psch'), 'eigen');
+  assert.equal(a('Demontage Holztür mit Stahlzarge'), 'demontage tuer');
+  assert.equal(a('Demontage der vorhandenen Fenster einschließlich Entsorgung.'), 'demontage');
+  assert.equal(a('Kunststofffenster zweiflüglig, einschließlich Demontage der alten Fenster'), 'fenster');
+  assert.equal(a('Außenfensterbank Aluminium'), 'eigen');
+  assert.equal(a('Fensterbank, innen'), 'bank');
+  assert.equal(a('Schraubanschlüsse Garnitur M12'), 'eigen');
+  assert.equal(a('Wiedereinbau Fensterbank'), 'eigen');
+  assert.equal(a('Putzabschlussprofil an Fensterbankanschluss'), 'eigen');
+  assert.equal(a('Außentür 4-teilig mit Seitenteilen, Alu/Glas, ausbauen'), 'eigen');
+  assert.equal(a('Kunststofffenster Bestand 2- teilig komplett abbrechen, EG'), 'demontage');
+  assert.equal(a('Innentür 1-flg. m. Zarge, Stahlblech, ausbauen. Innentür 1-flg. mit Türzarge ausbauen'), 'demontage tuer');
+  assert.equal(a('Türzargen anpassen. Anpassen der Türzarge an Fußbodenhöhe.'), 'eigen');
+});
+
+test('Unterlagen: nur die neueste Version, nur erlaubte Plattform', async () => {
+  const { neuesteVersion, kannHolen } = await import('../werkzeuge/unterlagen-holen.mjs');
+  const z = (v, o) => `<tr><td>${v}</td><td><span>17.12.2026 12:57</span></td><td><a data-oid="1-SpecificationVersion-${o}"></a></td></tr>`;
+  assert.deepEqual(neuesteVersion(z(1, 'a') + z(10, 'c') + z(2, 'b')), { oid: '1-SpecificationVersion-c', version: 10, datum: '17.12.2026 12:57' });
+  assert.equal(neuesteVersion('<table></table>'), undefined);
+  assert.equal(kannHolen('https://www.sachsen-vergabe.de/NetServer/PublicationControllerServlet?function=Detail'), true);
+  for (const u of ['https://www.evergabe.de/unterlagen/1', 'https://www.sachsen-vergabe.de.example.com/NetServer/', 'http://127.0.0.1/NetServer/', 'kein link']) assert.equal(kannHolen(u), false);
+});
