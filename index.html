@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ausschreibungstool Fensterbau</title>
 <meta name="claude:search" content="Ausschreibungstool für einen Fensterbaubetrieb. Eine Tabelle zeigt öffentliche Ausschreibungen für Fenster in Sachsen mit Abgabefrist, Umfang und grobem Auftragswert. Man lädt Unterlagen hoch, kalkuliert Positionen und erstellt ein Angebots-PDF. Ruhige, helle Oberfläche mit weißen Flächen, blauem Hauptknopf und maßstäblichen Fensterzeichnungen, auch dunkel. Preise sind grobe Marktwerte aus dem Internet, keine Firmenpreise.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -32,7 +32,7 @@ label{display:block;color:var(--mut);font-size:14px;line-height:1.35}label>input
 .zur{margin-bottom:8px}.kopf .oben>button{background:var(--card)}
 /* Navigation */
 nav{position:sticky;top:0;z-index:3;padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
-nav .in{display:flex;gap:28px}nav button{min-height:52px;padding:0;border-radius:0;background:none;color:var(--mut)}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+nav .in{display:flex;gap:28px}nav svg,.nurh,.finger{display:none}nav button{min-height:52px;padding:0;border-radius:0;background:none;color:var(--mut)}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .seg{display:inline-flex;max-width:100%;overflow-x:auto;gap:2px;padding:3px;border-radius:24px;background:light-dark(#e6e6ea,#1c1c1e)}.seg button{flex:none;min-height:40px;padding:8px 16px;background:none;color:var(--ink)}.seg button[aria-pressed=true],.seg button[aria-current=page]{background:light-dark(#fff,#48484a);box-shadow:0 1px 3px #0002}.seg i{font-style:normal;color:var(--mut);margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chips button{background:none;color:var(--mut);padding:8px 14px}.chips button[aria-pressed=true]{background:var(--glass);color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:space-between;align-items:center;margin:16px 0 8px}#such{width:min(260px,100%);border-radius:22px;padding-inline:18px}
@@ -75,11 +75,29 @@ details table{table-layout:fixed;font-size:15px}details td,details th{overflow-w
 #tt{background:none;border-radius:0;overflow:visible}#tt,#tt tbody,#tt tr,#tt td,#tt .grp th{display:block}#tt thead{display:none}#tt .grp th{padding:20px 4px 10px;border:0}#tt tr:not(.grp){background:var(--card);border-radius:18px;padding:20px;margin:0 0 12px}#tt td,#tt td:first-child,#tt td:last-child{border:0;padding:4px 0;text-align:left;white-space:normal}#tt td[data-l]{display:grid;grid-template-columns:7.5em 1fr}#tt td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:14px;line-height:1.7;grid-row:span 3}#tt td[data-l] br{display:none}.act{width:100%;margin-top:12px}#tt tr.det{margin-top:-24px;border-radius:0 0 18px 18px;background:var(--fill)}
 .two{grid-template-columns:minmax(0,1fr);gap:0}.two .calc{position:static}
 #katl table,#katl tbody,#katl tr,#katl td{display:block}#katl thead{display:none}#katl tr{border-bottom:1px solid var(--line);padding:12px 0}#katl td{padding:6px 0}#katl td:empty{display:none}#katl td[data-l]::before{content:attr(data-l);display:block;color:var(--mut);font-size:14px;margin-bottom:4px}}
-@media(max-width:600px){.kopf{padding-block:28px 20px}.card,.box{padding:20px}.f{grid-template-columns:repeat(2,minmax(0,1fr))}.ep{display:none}nav .in{gap:20px}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px}.chips button{flex:none}.tools>*,#such{width:100%}#weiter,#zumpdf{width:100%}#sum{gap:12px 28px}#sum b{font-size:21px}.seg{display:flex}.seg button{padding-inline:13px}#offer th,#offer td{font-size:15px;padding-right:10px}}
+/* Handy: Menü und Hauptknopf unten beim Daumen, Schalter über die ganze Breite */
+@media(max-width:600px){
+html{scroll-padding-top:12px}body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.band{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+nav{position:fixed;inset:auto 0 0;padding:0 8px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 92%,transparent);border:0;border-top:1px solid var(--line)}nav .in{gap:0}nav button{flex:1;flex-direction:column;gap:2px;min-height:58px;font-size:13px}nav button[aria-current=page]{box-shadow:none;color:var(--acct)}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fuss{position:fixed;inset:auto 0 0;z-index:3;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}.fuss button{width:100%;min-height:50px;border-radius:25px;font-size:17px}
+body[data-ansicht=kalk] nav,body[data-ansicht=angebot] nav,body:has(input:not([type=checkbox],[type=file]):focus,textarea:focus) :is(nav,.fuss){display:none}
+.kopf{padding-block:24px 20px}.kopf .oben>*{width:100%}.zur{margin-bottom:4px}h2{font-size:20px}.card,.box{padding:20px 16px}
+.seg{display:flex}.seg button{flex:1 1 0;min-height:44px;padding:6px 2px;font-size:14px}#ansicht{border-radius:16px}#ansicht button{flex-direction:column;border-radius:13px;font-size:13px;letter-spacing:-.02em}#ansicht i{margin:0}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.chips button{flex:none}.tools{gap:12px}.tools>.chips{width:calc(100% + 32px)}#such{width:100%}
+#tt tr:not(.grp){padding:16px}#tt td:first-child{position:relative;padding-right:0}#tt .lk{font-size:17px}#tt .lk::before{content:"";position:absolute;inset:-8px 0}#tt tr:not(.grp) td:last-child{padding-bottom:0}.act .zwei{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.act .zwei button{font-size:15px}.nurh{display:inline-flex}#tt tr.det{margin-top:-28px;padding-top:20px}
+#sum{display:grid;grid-template-columns:auto auto auto;gap:4px 16px;width:100%}#sum b{font-size:18px;white-space:nowrap}#sum span{display:block;font-size:13px;line-height:1.35}#uebers{padding:16px}
+#strip{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}#strip button{flex:0 0 124px}#strip svg{height:72px}
+.f{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.row>.go,.row>.up,.warn .btn,.drop .up,#dlga button{width:100%}
+.ep{display:none}#offer th,#offer td{font-size:15px;padding-right:8px}#offer th:last-child,#offer td:last-child{padding-right:0}
+dialog{padding:24px 20px}#dlgp{padding:8px;margin-inline:-8px}}
+@media(max-width:359px){#sum{grid-template-columns:auto auto;row-gap:12px}#ansicht button{letter-spacing:-.04em}nav button{font-size:12.5px}}
+@media(min-width:360px) and (max-width:600px){#pb .pb{grid-template-columns:1fr 1fr;gap:16px 12px}}
+@media(max-width:600px){#pb .ein input{padding-right:64px}#pb .ein i{font-size:13px;right:10px}}
+@media(hover:none){.maus{display:none}.finger{display:inline}button:hover,a.btn:hover,.up:hover{filter:none}button:active,.up:active{filter:brightness(.9)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
-<nav aria-label="Hauptbereiche"><div class="in"><button data-tab="finden">Ausschreibungen</button><button data-tab="quellen">Webseiten</button><button data-tab="basis">Firmendaten</button></div></nav>
+<nav aria-label="Hauptbereiche"><div class="in"><button data-tab="finden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Ausschreibungen</button><button data-tab="quellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>Webseiten</button><button data-tab="basis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>Firmendaten</button></div></nav>
 <main>
 <section class="band" data-view="finden"><div class="in">
 <div class="kopf"><div class="oben"><div><h1>Ausschreibungen</h1><p id="fstand"></p></div><button data-tab="neu">Eigene Anfrage hinzufügen</button></div></div>
@@ -92,7 +110,7 @@ details table{table-layout:fixed;font-size:15px}details td,details th{overflow-w
 </div></section>
 <section class="band" data-view="neu" hidden><div class="in">
 <div class="kopf"><button class="still zur" data-tab="finden">‹ Alle Ausschreibungen</button><h1 id="nt">Eigene Anfrage hinzufügen</h1><p>Für Anfragen, die nicht in der Liste stehen, zum Beispiel per E-Mail von einem Kunden.</p></div>
-<div class="drop" id="drop"><h3 style="margin:0">Dateien hierher ziehen</h3><label class="up">Dateien auswählen<input type="file" multiple id="nfile"></label><span class="mut">PDF, ZIP, Word, Excel, CSV, Text oder GAEB (X81, X83), alle zu derselben Anfrage.<br>Die Dateien bleiben auf deinem Rechner.</span></div>
+<div class="drop" id="drop"><h3 style="margin:0"><span class="maus">Dateien hierher ziehen</span><span class="finger">Unterlagen hinzufügen</span></h3><label class="up">Dateien auswählen<input type="file" multiple id="nfile"></label><span class="mut">PDF, ZIP, Word, Excel, CSV, Text oder GAEB (X81, X83), alle zu derselben Anfrage.<br>Die Dateien bleiben auf deinem Gerät.</span></div>
 <p id="nmsg" role="status"></p>
 <form id="nf" class="card"><h2>Angaben prüfen</h2><p class="mut">Was das Tool in den Dateien findet, trägt es hier ein.</p><div class="pb"><label>Titel<input name="titel" required></label><label>Auftraggeber<input name="ag" required></label><label>PLZ und Ort<input name="ort" required></label><label>Straße und Hausnummer (optional)<input name="adresse"></label><label>Vergabenummer (optional)<input name="nummer"></label><label>Abgabefrist (optional)<input name="frist" type="datetime-local"></label><label>Link zu den Unterlagen (optional)<input name="url" type="url" placeholder="https://"></label></div><div class="row"><button class="go">In die Liste übernehmen</button><button type="button" class="still" id="nleer">Felder leeren</button></div></form>
 </div></section>
@@ -105,7 +123,7 @@ details table{table-layout:fixed;font-size:15px}details td,details th{overflow-w
 <header class="band" data-view="kalk angebot" hidden><div class="in kopf"><button class="still zur" data-tab="finden">‹ Alle Ausschreibungen</button><div class="oben"><div><h1 id="jt"></h1><p id="ji"></p></div><div class="seg"><button data-tab="kalk">Kalkulation</button><button data-tab="angebot">Angebot</button></div></div></div></header>
 <section class="band" data-view="kalk" hidden><div class="in">
 <div id="grund"></div><p id="lvmsg" role="status"></p>
-<div class="card" id="uebers"><div id="sum" aria-live="polite"></div><button class="go" id="weiter"></button></div>
+<div class="card" id="uebers"><div id="sum" aria-live="polite"></div><div class="fuss"><button class="go" id="weiter"></button></div></div>
 <div id="strip" role="group" aria-label="Positionen"></div>
 <div id="det"></div>
 <details id="lvbox"><summary>Positionen austauschen</summary><div class="card"><div id="lvup"></div>
@@ -144,7 +162,7 @@ details table{table-layout:fixed;font-size:15px}details td,details th{overflow-w
 <div class="row"><button id="csvin">Werte übernehmen</button><button class="still" id="csvout">Aktuelle Werte anzeigen</button><span id="csvmsg" class="mut" role="status"></span></div></details></div>
 </div></section>
 
-<section class="band" data-view="angebot" hidden><div class="in"><div class="two"><div class="card" id="offer"></div><div class="card calc"><h2>Zum PDF</h2><ul class="liste" id="check"></ul><p id="pdfmsg" style="font-size:14px"></p><button class="go" id="zumpdf" style="width:100%"></button><p id="msg" class="mut" role="status" style="margin:12px 0 0"></p><div class="row" style="margin-top:12px;gap:4px"><button class="still" id="info">Infoblatt-PDF</button><button class="still" id="copy">Für Excel kopieren</button></div></div></div>
+<section class="band" data-view="angebot" hidden><div class="in"><div class="two"><div class="card" id="offer"></div><div class="card calc"><h2>Zum PDF</h2><ul class="liste" id="check"></ul><p id="pdfmsg" style="font-size:14px"></p><div class="fuss"><button class="go" id="zumpdf" style="width:100%"></button></div><p id="msg" class="mut" role="status" style="margin:12px 0 0"></p><div class="row" style="margin-top:12px;gap:4px"><button class="still" id="info">Infoblatt-PDF</button><button class="still" id="copy">Für Excel kopieren</button></div></div></div>
 <p class="mut">Öffentliche Aufträge gibst du meist über die Vergabeplattform ab, mit den Formularen aus den Unterlagen. Das PDF ersetzt sie nicht. Das Tool verschickt nichts.</p><div id="plat"></div>
 </div></section>
 </main>
@@ -225,7 +243,8 @@ function openJob(id){stash();const t=[...TT(),BSP].find(t=>t.id==id)??S.jobs[id]
 // Bereitet Positionen aus der Kurzbeschreibung vor. Nur was dort steht, nichts wird ergänzt. Fremde Leistungen brauchen einen eigenen Preis.
 const FREMD=/innen(?!fensterb)|brandschutz|\b[TF] ?(?:30|60|90)\b|schallschutz|t[üu]rbl[aä]tt|zarge|wart(?:en|ung)|ausbesser|anstrich|instandsetz|bestandst|reinig|vorhang|trennwand|abdeck|dachfl|glasabsturz|zylinder/i;
 const vorschlag=t=>LZ.umfang(t?.text??'').map(p=>{const x=p.text,b=/fensterb[aä]nk/i.test(x),tu=/t[üu]r(?!m)/i.test(x),eigen=b?false:FREMD.test(x)&&!/au(?:ß|ss)en/i.test(x)||tu&&!/au(?:ß|ss)en|haust|fenstert/i.test(x)||!/fenster|t[üu]r(?!m)|roll+[aä]den/i.test(x);return{...p,kurz:true,o:eigen?{typ:'eigen'}:{}}});
-const weiter=id=>{if(S.tid!=id)openJob(id);const C=S.pos.map(calc);if(C.length&&!C.some(c=>c.bad.length))return angebot(id);const war=S.tab=='kalk'?S.sel:-1,o=C.map((c,i)=>c.bad.length?i:-1).filter(i=>i>=0);S.tab='kalk';S.sel=o.find(i=>i>war)??o[0]??0;draw();if(war<0)scrollTo(0,0)};
+const zeigPos=feld=>{const b=$('s'+S.sel);if(!b)return;const x=$('strip');x.scrollLeft=b.offsetLeft-x.offsetLeft-(x.clientWidth-b.offsetWidth)/2;if(matchMedia('(max-width:600px)').matches){const m=feld&&document.querySelector('#det .miss');(m||x).scrollIntoView({block:m?'center':'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+const weiter=id=>{const war=S.tab=='kalk'&&S.tid==id?S.sel:-1;if(S.tid!=id)openJob(id);const C=S.pos.map(calc);if(C.length&&!C.some(c=>c.bad.length))return angebot(id);const o=C.map((c,i)=>c.bad.length?i:-1).filter(i=>i>=0);S.tab='kalk';S.sel=o.find(i=>i>war)??o[0]??0;draw();if(war<0){$('strip').scrollLeft=0;scrollTo(0,0)}else zeigPos(true)};
 const eur0=n=>de(n,0)+' €',pn=(n,a,b)=>`${n} ${n==1?a:b}`;
 const posVon=t=>t.id==S.tid?S.pos:S.jobs[t.id]?.pos??[],freiVon=t=>t.id==S.tid?S.free:!!S.jobs[t.id]?.free;
 // Auftragswert: berechnet aus dem LV, sonst Schätzwert des Auftraggebers, sonst grob aus Stückzahlen
@@ -242,12 +261,12 @@ function alle(){const alt=Object.values(S.jobs).map(j=>j.t).filter(t=>t&&t.id!='
 const ABL={offen:'Offen',fertig:'PDF erstellt',papier:'Papierkorb',aus:'Aussortiert'},ART={alle:'Alle',...VF.ARTEN};
 function zeile({t,m,arten,ort,w}){const id=esc(t.id),g=num(S.p.gewinn),gw=w.n!=null&&w.art!='ag'&&!(w.art=='calc'&&w.offen==posVon(t).length);
  const np=posVon(t).length,act=ort=='papier'?`<button data-no="${id}">Zurückholen</button>${t.eigen?`<button data-weg="${id}">Endgültig löschen</button>`:''}`:
- `<button class="go" data-angebot="${id}">Angebot erstellen</button>${np?`<span class="stand ${w.offen?'open':'mut'}">${w.offen?`${pn(w.offen,'Position','Positionen')} noch offen`:'Alles berechnet'}</span>`:''}<div class="zwei"><button class="still" data-info="${id}">Infoblatt</button><button class="still" data-no="${id}">Papierkorb</button></div>`;
+ `<button class="go" data-angebot="${id}">Angebot erstellen</button>${np?`<span class="stand ${w.offen?'open':'mut'}">${w.offen?`${pn(w.offen,'Position','Positionen')} noch offen`:'Alles berechnet'}</span>`:''}<div class="zwei"><button class="still nurh" data-auf="${id}">${S.auf==t.id?'Weniger':'Details'}</button><button class="still" data-info="${id}">Infoblatt</button><button class="still" data-no="${id}">Papierkorb</button></div>`;
  return`<tr><td>${NEU.has(t.id)?'<span class="neu">Neu</span>':''}<button class="lk" data-auf="${id}" title="${esc(t.titel)}" aria-expanded="${S.auf==t.id}">${esc(t.titel)}</button><span class="mut">${esc([t.ag,t.ausfuehrung||t.ort].filter(Boolean).join(', '))}</span>${ort=='fertig'&&!freiVon(t)?'<br><span class="open">Seit dem PDF geändert</span>':''}</td>
  <td data-l="Abgabe">${t.frist?`${new Date(t.frist).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'})}<br><span class="${m.tage<7?'open':'mut'}">${new Date(t.frist)<new Date()?'abgelaufen':m.tage<1?'heute oder morgen':'noch '+pn(m.tage,'Tag','Tage')}</span>`:'<span class="open">fehlt</span>'}</td>
  <td data-l="Umfang">${esc(w.umfang).replace(/(\d) /g,'$1\u00a0')||'<span class="mut">nicht angegeben</span>'}</td>
  <td class="n" data-l="Auftragswert">${w.n==null||w.art=='calc'&&w.offen==posVon(t).length?'<span class="mut">unbekannt</span>':`<b>${w.art=='grob'?'ca. ':''}${eur0(w.n)}</b><br><span class="mut">${{calc:w.offen?'berechnet, noch unvollständig':'berechnet',ag:'laut Auftraggeber',grob:'grob geschätzt'}[w.art]}</span>`}${gw&&g>=0?`<br><span class="mut">davon Gewinn ca. ${eur0(w.n*g/100)}</span>`:''}</td>
- <td><div class="act">${act}</div></td></tr>${S.auf==t.id?`<tr class="det"><td colspan="5"><p class="mut">${[...m.pro,...m.contra].map(esc).join(', ')}${t.nummer?`<br>Vergabenummer ${esc(t.nummer)}`:''}<br>${esc(t.verfahren??'')}${t.frist?`<br>Abgabe ${dt(t.frist)}`:''}</p>${m.offen.length?`<p class="open">${m.offen.map(esc).join(', ')}</p>`:''}${t.text?`<p>${esc(t.text)}</p>`:''}<div class="row">${link(t.url)}<button data-job="${id}">Kalkulation öffnen</button>${t.eigen?`<button data-edit="${id}">Angaben bearbeiten</button>`:''}</div></td></tr>`:''}`}
+ <td><div class="act">${act}</div></td></tr>${S.auf==t.id?`<tr class="det"><td colspan="5"><p class="mut">${[...m.pro,...m.contra].map(esc).join(', ')}${t.nummer?`<br>Vergabenummer ${esc(t.nummer)}`:''}<br>${esc(t.verfahren??'')}${t.frist?`<br>Abgabe ${dt(t.frist)}`:''}</p>${m.offen.length?`<p class="open">${m.offen.map(esc).join(', ')}</p>`:''}${t.text?t.text.length>400?`<details><summary>Ganze Bekanntmachung lesen</summary><p>${esc(t.text)}</p></details>`:`<p>${esc(t.text)}</p>`:''}<div class="row">${link(t.url)}<button data-job="${id}">Kalkulation öffnen</button>${t.eigen?`<button data-edit="${id}">Angaben bearbeiten</button>`:''}</div></td></tr>`:''}`}
 let NEU=new Set();
 function drawList(){
  const q=S.such?.trim().toLowerCase(),A=alle(),hier=A.filter(x=>x.ort==S.ablage),inArt=(x,a)=>a=='alle'||x.arten.includes(a);
@@ -302,7 +321,7 @@ function pdf(){
  ablegen(d,sicher('Angebot',t.titel,e.length?' ENTWURF':''));S.fertig[t.id]=new Date().toISOString()}
 function draw(){
  for(const e of document.querySelectorAll('[data-view]'))e.hidden=!e.dataset.view.split(' ').includes(S.tab);
- for(const e of document.querySelectorAll('[data-tab]')){e.toggleAttribute('aria-current',false);if(e.dataset.tab==S.tab||e.closest('nav')&&e.dataset.tab=='finden'&&['kalk','angebot','neu'].includes(S.tab))e.setAttribute('aria-current','page')}
+ document.body.dataset.ansicht=S.tab;for(const e of document.querySelectorAll('[data-tab]')){e.toggleAttribute('aria-current',false);if(e.dataset.tab==S.tab||e.closest('nav')&&e.dataset.tab=='finden'&&['kalk','angebot','neu'].includes(S.tab))e.setAttribute('aria-current','page')}
  drawList();const J=cur();$('jt').textContent=J?.titel??'';$('ji').innerHTML=J?`${esc(J.ag)}${J.frist?`, Abgabe ${dt(J.frist)}`:''}`:'';$('plat').innerHTML=link(J?.url);
  for(const x of FI){const e=$('i_'+x[0]);if(e.value!==(S.fi[x[0]]??''))e.value=S.fi[x[0]]??''}
  const f=document.activeElement,fid=f?.id,ss=f?.selectionStart,se=f?.selectionEnd,sx=$('strip').scrollLeft;
@@ -356,7 +375,7 @@ function holeFirma(){const F=window.FIRMA;if(!F)return;if(F.stand>(S.fstand??0))
 $('wo').textContent=window.SERVER?'Alle Firmendaten liegen auf diesem Rechner im Ordner daten/lokal.':'Alle Firmendaten bleiben in diesem Browser gespeichert.';if(!GETEILT)$('kvor').innerHTML=' <a href="daten/preisliste-vorlage.csv" download style="color:inherit">Vorlage herunterladen</a>';
 const change=(alle)=>{S.free=false;$('lmsg').textContent='';if(alle)for(const j of Object.values(S.jobs))j.free=false;$('msg').textContent='';draw()};
 $('reg').innerHTML=Object.entries(VF.REGIONEN).map(([k,v])=>`<label><input type="checkbox" data-r="${k}">${v}</label>`).join('');
-$('fi').innerHTML=FI.map(x=>`<label for="i_${x[0]}">${x[1]}<input id="i_${x[0]}" data-i="${x[0]}"></label>`).join('');
+$('fi').innerHTML=FI.map(x=>`<label for="i_${x[0]}">${x[1]}<input id="i_${x[0]}" data-i="${x[0]}"${{name:' autocomplete="organization"',str:' autocomplete="street-address"',tel:' type="tel" autocomplete="tel"',mail:' type="email" autocomplete="email" autocapitalize="off"',zeichner:' autocomplete="name"'}[x[0]]??''}></label>`).join('');
 // Gruppen statt 25 gleicher Felder. Die Einheit steht im Feld.
 const PG=[['Materialpreise','kunststoff holz holzalu alu glas3 rc2 tuer_alu tuer_kunststoff tuer_holz rollladen bank entsorgung kleinteile uw_min'],['Arbeitszeit','min_fenster min_tuer min_rollladen min_bank min_demontage'],['Lohn und Zuschläge','lohn z_lohn z_material'],['Nur für die Schätzung in der Liste','richt_fenster richt_tuer gewinn']];
 $('pb').innerHTML=PG.map(([n,k])=>`<h3>${n}</h3><div class="pb">${k.split(' ').map(k=>{const x=P.find(x=>x[0]==k),[t,e='']=x[1].split(', ');return`<label for="p_${k}">${t}<span class="ein"><input id="p_${k}" data-p="${k}" inputmode="decimal"><i>${e}</i></span><small id="t_${k}"></small></label>`}).join('')}</div>`).join('');
@@ -425,7 +444,7 @@ $('nf').addEventListener('submit',e=>{e.preventDefault();const alt=S.eig.find(x=
  neuLeer();S.tab='finden';S.ablage='offen';S.auf=t.id;const x=alle().find(x=>x.t.id==t.id);S.ablage=x.ort;if(!x.arten.includes(S.art))S.art='alle';draw();scrollTo(0,0)});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){if($('dlg').open)$('dlg').close();S.tab=b.dataset.tab;draw();scrollTo(0,0)}
- if(b.dataset.job){openJob(b.dataset.job);draw();scrollTo(0,0)}
+ if(b.dataset.job){openJob(b.dataset.job);draw();$('strip').scrollLeft=0;scrollTo(0,0)}
  if(b.dataset.no){const i=b.dataset.no;S.nein[i]?delete S.nein[i]:S.nein[i]=true;draw()}
  for(const[k,n]of[['ablage','ablage'],['art','art'],['sort','sort']])if(b.dataset[k]){S[n]=b.dataset[k];draw()}
  if(b.dataset.auf){S.auf=S.auf==b.dataset.auf?null:b.dataset.auf;draw()}
@@ -440,7 +459,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if('frei'in b.dataset){$('dlg').close();S.free=true;try{pdf();$('lmsg').textContent=$('msg').textContent=GETEILT?'Angebots-PDF erstellt.':'Angebots-PDF gespeichert. Du findest es im Download-Ordner.'}catch(x){$('lmsg').textContent='PDF konnte nicht erstellt werden: '+x.message}draw()}
  if(b.id=='qjetzt')try{drawQuellen(await api('pruefen',{}));lief=true;setTimeout(quellen,1000)}catch(x){$('qmsg').textContent=x.message}
  if(b.dataset.qweg&&await frage('Diese Webseite nicht mehr prüfen? Ihre Funde verschwinden aus der Liste.','Entfernen'))try{drawQuellen(await api('quelle-weg',{id:b.dataset.qweg}));lief=true;setTimeout(quellen,300)}catch(x){$('qmsg').textContent=x.message}
- if(b.dataset.sel){S.sel=+b.dataset.sel;draw()}
+ if(b.dataset.sel){S.sel=+b.dataset.sel;draw();zeigPos()}
  if(b.id=='add'){S.pos.push({oz:'Neu '+(S.pos.length+1),qty:'1',text:'Kunststofffenster, Breite 1000 mm, Höhe 1200 mm, Uw 0,95',o:{}});S.sel=S.pos.length-1;change()}
  if(b.id=='del'){S.pos.splice(S.sel,1);change()}
  if(b.id=='kneu'){S.kat.push({id:neuId2(),name:'',typ:'fenster',mat:'kunststoff',preis:'',uw:'',glas:'ja'});change(true);$(`k_${S.kat.length-1}_name`).focus()}
