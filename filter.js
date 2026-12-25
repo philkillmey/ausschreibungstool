@@ -12,7 +12,7 @@ globalThis.VergabeFilter = (() => {
   // 44221: Fenster und Türen (Lieferung). 45441: Verglasung. Trockenbau und Abhangdecken (45421141, 45421146) sind bewusst nicht dabei.
   const CPV = ['4542110', '4542111', '4542112', '4542113', '45421142', '45421143', '45421144', '45421145', '44221', '45441'];
   // Stückzahl bei Fenstern im Text, z. B. "12 Stück Kunststoff-Fenster" oder "Fenster, 1-flg: 34 St"
-  const MENGE = /\d+[ \t]*(?:stück|stck|stk|st|x)\.?[ \t][^\n;]{0,40}?fenster(?!\w*(?:reinig|putz))|fenster(?!bank|\w*(?:reinig|putz))[^\n;]{0,80}?[: \t]\s*\d+\s*(?:st|stk|stück)\b/i;
+  const MENGE = /\d+[ \t]*(?:stück|stck|stk|st|x)\.?[ \t][^\n;]{0,40}?fenster(?!b[aä]nk|\w*(?:reinig|putz))|fenster(?!b[aä]nk|\w*(?:reinig|putz))[^\n;]{0,80}?[: \t]\s*\d+\s*(?:st|stk|stück)\b/i;
   // Zeitfenster und Fensterreinigung sind bewusst ausgeschlossen
   const WORT = /(?<!zeit)fenster(?!\w*(?:reinig|putz))|haust[üu]r|au(?:ß|ss)ent[üu]r|roll?laden|rolll[äa]den|raffstore/i;
   const tage = (frist, heute = new Date()) => frist ? Math.floor((new Date(frist) - heute) / 864e5) : null;
