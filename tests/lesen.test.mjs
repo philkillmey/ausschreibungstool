@@ -20,6 +20,10 @@ test('Positionen aus LV-Text', () => {
   assert.deepEqual(r.pos.map(p => [p.oz, p.qty, p.unit, !!p.mehr]), [['01.01.0010', '24', 'Stk', false], ['01.01.0020', '58', 'm', false], ['01.01.0030', '2', 'Stk', false], ['01.01.0040', '6', 'Stk', true]]);
   assert.equal(r.ohne, 1);
 });
+test('Positionen aus der Kurzbeschreibung', () => {
+  const p = globalThis.Lesen.umfang('Umfang der Leistung:\nFenster,1-fl, Kiefer, bis 1260/2220mm: 34 St\nTrennwand, Breite bis 4000 mm\nHöhe 2650 mm: 2 St\nca. 60 qm Anstrich\nnur Text ohne Menge\n3 St. Aluminium-Außentür;1.200 Stück Dübel');
+  assert.deepEqual(p.map(x => [x.qty, x.unit, x.text]), [['34', 'Stk', 'Fenster,1-fl, Kiefer, bis 1260/2220mm'], ['2', 'Stk', 'Trennwand, Breite bis 4000 mm Höhe 2650 mm'], ['60', 'm²', 'Anstrich'], ['3', 'Stk', 'Aluminium-Außentür'], ['1200', 'Stk', 'Dübel']]);
+});
 test('Stückzahlen und Arten', () => {
   assert.deepEqual(V.mengen('15 Stück Holzfenster demontieren\n12 Stück Kunststoff-Fenster liefern\nFenster,1-fl, bis 1260/2220mm: 34 St\nFensterbank, innen: 34 St\nAußentür, Metall-Blech,1-flg,1545/2685 mm: 3 St'), { fenster: 46, tuer: 3 });
   assert.deepEqual(V.arten({ titel: 'Fassadenarbeiten', text: '12 Stück Kunststoff-Fenster' }), ['fenster']);

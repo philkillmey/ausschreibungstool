@@ -66,6 +66,25 @@ globalThis.Lesen = (() => {
     return { pos, ohne };
   }
 
+  // Kurzbeschreibung einer Bekanntmachung: "Fenster, bis 1260/2220mm: 34 St" oder "12 Stück Kunststofffenster".
+  // Zeilen ohne Menge am Anfang oder Ende werden ausgelassen.
+  function umfang(text) {
+    const Q = `(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)\\s*(qm|${EINHEIT})\\.?`;
+    const vorn = new RegExp(`^(?:[-–•*]\\s*)?(?:ca\\.?\\s*)?${Q}(?=[\\s:–-])[\\s:–-]*(\\S.{2,})$`, 'i'), hinten = new RegExp(`^(?:[-–•*]\\s*)?(.{3,}?)[:\\s,]\\s*(?:ca\\.?\\s*)?${Q}$`, 'i');
+    const pos = []; let vor = '';
+    for (const roh of text.split(/[\n;]/)) {
+      const z = roh.replace(/\s+/g, ' ').trim().replace(/[.,]$/, '');
+      const v = vorn.exec(z), h = v ? null : hinten.exec(z);
+      if (v || h) {
+        let [q, e, t] = v ? [v[1], v[2], v[3]] : [h[2], h[3], h[1]];
+        if (h && vor && /^(?:Breite|Höhe|Länge|Tiefe)\b/i.test(t)) t = vor + ' ' + t;
+        pos.push({ oz: 'B' + (pos.length + 1), qty: zahl(q), text: t.trim(), o: {}, unit: e.toLowerCase() === 'qm' ? 'm²' : norm(e) });
+        vor = '';
+      } else vor = /:$/.test(z) ? '' : z;
+    }
+    return pos;
+  }
+
   // Einfache Liste "Nummer; Menge; Text"
   function liste(text) {
     return text.split('\n').map(l => l.split(/[;\t]/)).filter(l => l.length > 2 && /\d/.test(l[0]) && /^\s*\d/.test(l[1]))
@@ -106,5 +125,5 @@ globalThis.Lesen = (() => {
     await dok.destroy();
     return { text: seiten.join('\n'), gekuerzt };
   }
-  return { ortszeit, fristAusText, nummer, sauber, positionen, liste, gaeb, pdf, norm };
+  return { ortszeit, fristAusText, nummer, sauber, positionen, umfang, liste, gaeb, pdf, norm };
 })();

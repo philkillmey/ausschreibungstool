@@ -20,7 +20,7 @@ const schreib = (n, d) => kette = kette.catch(() => {}).then(async () => { await
 
 const Z = await liesJson('quellen.json', { bund: {}, quellen: [{ id: 'dresden', url: 'https://www.dresden.de/de/rathaus/ausschreibungen/vergaben.php', name: 'Landeshauptstadt Dresden', treffer: [] }] });
 const bekannt = await liesJson('gelesen.json', {});
-let laeuft = false;
+let laeuft = false, firma = await liesJson('firma.json', null);
 
 function holeBund() {
   return new Promise(f => {
@@ -52,7 +52,7 @@ async function allesPruefen(nur) {
 const faellig = () => { if (!Z.zuletzt || Date.now() - new Date(Z.zuletzt) > STUNDEN * 36e5) allesPruefen(); };
 
 const status = () => ({ laeuft, stunden: STUNDEN, bund: Z.bund, zuletzt: Z.zuletzt, quellen: Z.quellen.map(({ treffer, ...q }) => ({ ...q, treffer: treffer?.length ?? 0 })) });
-async function koerper(req) { let s = ''; for await (const t of req) { s += t; if (s.length > 1e4) throw new Error('Anfrage zu groß'); } return JSON.parse(s || '{}'); }
+async function koerper(req, max = 1e4) { let s = ''; for await (const t of req) { s += t; if (s.length > max) throw new Error('Anfrage zu groß'); } return JSON.parse(s || '{}'); }
 
 const server = createServer(async (req, res) => {
   const antwort = (code, d, typ = 'application/json') => { res.writeHead(code, { 'content-type': typ + '; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(typ === 'application/json' ? JSON.stringify(d) : d); };
@@ -64,7 +64,12 @@ const server = createServer(async (req, res) => {
     if (weg === '/api/status' && req.method === 'GET') return antwort(200, status());
     if (req.method === 'POST') {
       if (!/^application\/json/.test(req.headers['content-type'] ?? '')) return antwort(415, { fehler: 'Falsches Format' });
-      const d = await koerper(req);
+      const d = await koerper(req, weg === '/api/firma' ? 2e6 : 1e4);
+      if (weg === '/api/firma') {
+        const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+        if (!obj(d.p) || !obj(d.own) || !obj(d.fi) || !Array.isArray(d.kat) || !Number.isFinite(d.stand)) return antwort(400, { fehler: 'Firmendaten unvollständig' });
+        firma = { stand: d.stand, p: d.p, own: d.own, kat: d.kat, fi: d.fi }; await schreib('firma.json', firma); return antwort(200, { ok: true });
+      }
       if (weg === '/api/pruefen') { allesPruefen(); return antwort(200, status()); }
       if (weg === '/api/quelle') {
         let u; try { u = new URL(/^https?:\/\//i.test(d.url) ? d.url : 'https://' + d.url); } catch { return antwort(400, { fehler: 'Das ist keine gültige Adresse.' }); }
@@ -79,7 +84,7 @@ const server = createServer(async (req, res) => {
     if (req.method !== 'GET') return antwort(405, { fehler: 'Nicht möglich' });
     if (weg === '/daten/ausschreibungen.js') {
       let s; try { s = await readFile(pfad('ausschreibungen.js'), 'utf8'); } catch { s = await readFile(path.join(ORDNER, 'daten', 'ausschreibungen.js'), 'utf8'); }
-      return antwort(200, `${s}\nwindow.SERVER=true;window.WEBFUNDE=${JSON.stringify(Z.quellen.flatMap(q => q.treffer ?? []))};`, 'text/javascript');
+      return antwort(200, `${s}\nwindow.SERVER=true;window.FIRMA=${JSON.stringify(firma)};window.WEBFUNDE=${JSON.stringify(Z.quellen.flatMap(q => q.treffer ?? []))};`, 'text/javascript');
     }
     const datei = weg === '/' ? '/index.html' : weg;
     if (!DATEIEN.test(datei)) return antwort(404, { fehler: 'Nicht gefunden' });

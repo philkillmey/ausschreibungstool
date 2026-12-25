@@ -13,8 +13,10 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `werkzeuge/ausschreibungen-holen.mjs`: holt echte Bekanntmachungen und überschreibt `daten/ausschreibungen.js`. Aufruf: `node werkzeuge/ausschreibungen-holen.mjs 45` (in der Cloud-Umgebung mit `NODE_USE_ENV_PROXY=1` davor).
 - Geteilte Vorschau auf claude.ai: https://claude.ai/artifact/2byrm23M5jagtx5MMVxa5P. Enthält `index.html`, `filter.js`, `lesen.js`, `lib/` und einen festen Datenstand. `GETEILT` in `index.html` schaltet dort auf PDF-Vorschau statt Download um. Keine Firmendaten hineinschreiben.
 - `lib/`: fremde Bausteine, siehe `lib/LIZENZEN.md`.
+- Firmendaten: `S.kat` (eigene Artikel), `S.p`/`S.own` (Standardpreise), `S.fi` (Firma). Mit Starter zusätzlich in `daten/lokal/firma.json`, der neuere Stand gewinnt. `artikel()` wählt den ersten passenden Artikel, sonst gilt der Standardpreis. Art „eigen“ ist ein fertiger Preis ohne Zuschläge und wird nie automatisch gewählt.
+- „Angebot erstellen“ (`weiter()`): bereitet Positionen aus der Bekanntmachung vor (`vorschlag()`, `umfang()` in `lesen.js`, Kennzeichen `kurz`), führt durch offene Positionen und öffnet am Ende die Freigabe. Solange `kurz` gilt, bleibt das PDF ein Entwurf.
 - `daten/preisbasis.csv` und `daten/beispiel-lv.csv`: Einfügevorlagen für die Textfelder, werden nicht automatisch gelesen.
-- Echt sind nur die Ausschreibungen. Der Beispielauftrag ist erfunden. Startpreise sind am 25.12.2026 recherchierte Marktwerte aus Suchauszügen, `ANNAHME` listet Werte ohne Quelle. Herleitung und Gegenprobe stehen in der App unter „Preise und Firma“. Bei neuen Startwerten `PV` hochzählen: Firmenwerte bleiben, Freigaben fallen weg.
+- Echt sind nur die Ausschreibungen. Der Beispielauftrag ist erfunden. Startpreise sind am 25.12.2026 recherchierte Marktwerte aus Suchauszügen, `ANNAHME` listet Werte ohne Quelle. Herleitung und Gegenprobe stehen in der App unter „Firmendaten“. Bei neuen Startwerten `PV` hochzählen: Firmenwerte bleiben, Freigaben fallen weg.
 
 ## Datenquelle
 - API `https://oeffentlichevergabe.de/api/`: Tagespakete `notice-exports?pubDay=JJJJ-MM-TT&format=ocds.zip`, Einzelabruf `notices/{id}?format=eforms`. Ohne Anmeldung.

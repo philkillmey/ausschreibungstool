@@ -29,7 +29,7 @@ nav button[aria-current=page]{background:var(--ink);color:var(--bg);border-color
 .tag{display:inline-block;background:var(--glass);border-radius:3px;padding:1px 7px;font-size:14px;margin:0 4px 4px 0}.neu{background:var(--hot);color:#111;border-radius:3px;padding:1px 6px;font-size:13px;font-weight:600;margin-left:6px}
 .act{display:flex;flex-direction:column;gap:6px;width:190px}.act>*{width:100%;justify-content:center;text-align:center}
 .up{display:flex;align-items:center;min-height:44px;border-radius:4px;padding:8px 12px;cursor:pointer;background:var(--ink);color:var(--bg);font-size:16px}.up:focus-within{outline:3px solid var(--hot);outline-offset:2px}.up input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-.det td{background:var(--bg)}.det p{white-space:pre-line}
+.det td{background:var(--bg)}.grp th{background:var(--bg);color:var(--ink);font-weight:600;font-size:16px;padding:14px 16px 8px}.det p{white-space:pre-line}
 .drop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:2px dashed var(--line);border-radius:4px;padding:20px;background:var(--card);margin:0 0 14px}.drop.over{border-color:var(--hot)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px;margin:0 0 12px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:24px;max-width:560px;width:calc(100% - 32px)}dialog:has(#dlgp){max-width:860px}#dlgp{max-height:62vh;overflow:auto;background:var(--bg);padding:10px;margin:0 0 12px}#dlgp canvas{display:block;width:100%;height:auto;margin:0 0 10px}dialog::backdrop{background:#0008}
@@ -37,7 +37,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 a.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:4px;padding:8px 12px;color:inherit;text-decoration:none}
 .reg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 18px}.reg label{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:44px}.reg input{width:20px;min-height:20px;margin:0}
 </style></head><body>
-<nav><div class="in row"><button data-tab="finden">1 Ausschreibungen</button><button data-tab="kalk">2 Kalkulieren</button><button data-tab="angebot">3 Angebot</button><button data-tab="neu">Hochladen</button><button data-tab="quellen">Webseiten</button><button data-tab="basis">Preise und Firma</button></div></nav>
+<nav><div class="in row"><button data-tab="finden">1 Ausschreibungen</button><button data-tab="kalk">2 Kalkulieren</button><button data-tab="angebot">3 Angebot</button><button data-tab="neu">Eigene Anfrage</button><button data-tab="quellen">Webseiten</button><button data-tab="basis">Firmendaten</button></div></nav>
 <section class="band" data-view="finden"><div class="in">
 <h1>Ausschreibungen</h1><p id="fstand"></p>
 <div class="chips" id="ansicht" role="group" aria-label="Ablage"></div>
@@ -49,7 +49,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid va
 <button data-job="bsp-1">Mit erfundenem Auftrag üben</button>
 </div></section>
 <section class="band" data-view="neu" hidden><div class="in">
-<h1 id="nt">Ausschreibung hochladen</h1><p>Lade die Unterlagen einer Ausschreibung hoch. Das Tool liest Titel, Frist und Positionen heraus. Du prüfst die Angaben und übernimmst sie in die Liste.</p>
+<h1 id="nt">Eigene Anfrage hinzufügen</h1><p>Für Anfragen, die nicht in der Liste stehen, zum Beispiel per E-Mail von einem Kunden. Lade die Dateien hoch, die der Kunde geschickt hat. Das Tool liest Titel, Frist und Positionen heraus. Du prüfst die Angaben und übernimmst sie in die Liste.</p>
 <div class="drop" id="drop"><b>Dateien hierher ziehen</b><label class="up">Dateien auswählen<input type="file" multiple id="nfile"></label><span class="mut">PDF, ZIP, Word, Excel, CSV, Text und GAEB (X81, X83). Bitte nur Dateien, die zu einer Ausschreibung gehören. Sie bleiben auf deinem Rechner.</span></div>
 <p id="nmsg" role="status"></p>
 <form id="nf"><div class="pb"><label>Titel<input name="titel" required></label><label>Auftraggeber<input name="ag" required></label><label>Straße und Hausnummer<input name="adresse"></label><label>PLZ und Ort<input name="ort" required></label><label>Vergabenummer, falls vorhanden<input name="nummer"></label><label>Abgabefrist<input name="frist" type="datetime-local"></label><label>Link zu den Unterlagen<input name="url" type="url" placeholder="https://"></label></div><div class="row"><button class="go">In die Liste übernehmen</button><button type="button" id="nleer">Felder leeren</button></div></form>
@@ -71,7 +71,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid va
 </style>
 <header class="band" data-view="kalk" hidden style="padding-bottom:20px"><div class="in">
 <h1 id="jt"></h1><p id="ji"></p>
-<div id="strip"></div><div id="sum" aria-live="polite"></div>
+<div id="grund"></div><p id="lvmsg" class="mut" role="status"></p><div id="strip"></div><div id="sum" aria-live="polite"></div><div class="row" style="margin-top:16px"><button class="go" id="weiter"></button></div>
 </div></header>
 
 <style>
@@ -84,18 +84,24 @@ mark{background:var(--glass);color:inherit;padding:1px 3px;border-radius:2px}
 .calc div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}.calc div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .calc .t{font-weight:600;font-size:19px;border-bottom:0}
 </style>
-<section class="band" id="pos" data-view="kalk" hidden><div class="in"><div id="det"></div><details id="lvbox"><summary>Leistungsverzeichnis einfügen</summary>
+<section class="band" id="pos" data-view="kalk" hidden><div class="in"><div id="det"></div><details id="lvbox"><summary>Positionen von Hand einfügen</summary>
 <p class="mut">Eine Position je Zeile: Nummer; Menge; Text. Ersetzt die Positionen dieses Auftrags.</p>
-<div class="row" style="margin-bottom:12px"><label class="up">Datei mit Leistungsverzeichnis laden<input type="file" multiple data-up="cur"></label></div><label for="lv">Oder Positionen einfügen</label><textarea id="lv" style="margin:4px 0 10px" placeholder="01.0010; 4; Kunststofffenster, Breite 1200 mm, Höhe 1400 mm, Uw 0,95"></textarea>
-<div class="row"><button class="go" id="lvin">Positionen einlesen</button><span id="lvmsg" class="mut" role="status"></span></div></details></div></section>
+<label for="lv">Positionen</label><textarea id="lv" style="margin:4px 0 10px" placeholder="01.0010; 4; Kunststofffenster, Breite 1200 mm, Höhe 1400 mm, Uw 0,95"></textarea>
+<div class="row"><button class="go" id="lvin">Positionen einlesen</button></div></details></div></section>
 
-<style>.pb{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}.pb .ok{color:var(--ink);font-weight:600}
+<style>#katl table{margin:8px 0 14px}#katl td{padding:6px 8px 6px 0}#katl input,#katl select{margin:0;min-width:80px;width:100%}@media(min-width:901px){#katl table{table-layout:fixed}#katl th:nth-child(1){width:28%}#katl th:nth-child(2),#katl th:nth-child(3){width:14%}#katl th:nth-child(7){width:112px}}@media(max-width:900px){#katl table,#katl tbody,#katl tr,#katl td{display:block}#katl thead{display:none}#katl tr{border-bottom:1px solid var(--line);padding:10px 0}#katl td{border:0;padding:4px 0}#katl td[data-l]::before{content:attr(data-l);display:block;color:var(--mut);font-size:14px}}.pb{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}.pb .ok{color:var(--ink);font-weight:600}
 .bar{height:10px;background:var(--line);margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--hot)}
 details{margin-top:18px}details table{table-layout:fixed}details td,details th{overflow-wrap:anywhere;hyphens:auto}details td.n,details th.n{white-space:normal}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}</style>
 <section class="band" data-view="basis" hidden><div class="in">
-<h2>Firma</h2><p>Diese Angaben stehen im Angebot. Sie bleiben nur in diesem Browser gespeichert.</p><div class="pb" id="fi"></div>
-<h2 style="margin-top:32px">Preisbasis: hier kommen die echten Zahlen rein</h2>
-<p>Jeder geänderte Wert zählt als Firmenwert und wirkt sofort auf alle Positionen. Die Rechenlogik bleibt gleich.</p>
+<h2>Firma</h2><p>Diese Angaben stehen im Angebot. <span id="wo"></span></p><div class="pb" id="fi"></div>
+<h2 style="margin-top:32px">Materialien und Preise</h2>
+<p>Trage hier ein, was ihr verkauft: Fenstersysteme, Türen, Rollläden, Fensterbänke. Das Tool nimmt für jede Position den ersten passenden Artikel von oben. Ändert sich ein Preis, rechnen alle offenen Angebote damit neu.</p>
+<div id="katl"></div>
+<div class="row"><button class="go" id="kneu">Artikel hinzufügen</button><label class="up">Preisliste einlesen (Excel oder CSV)<input type="file" id="kfile" accept=".xlsx,.csv,.tsv,.txt"></label></div>
+<p id="kmsg" role="status" style="margin-top:12px"></p>
+<p class="mut">Die Preisliste braucht eine Kopfzeile mit den Spalten Bezeichnung und Preis. Hilfreich sind auch Art, Material, Einheit, Uw und 3-fach-Glas. Preise sind Einkaufspreise netto, Zuschläge rechnet das Tool dazu. Nur bei „Sonstiges“ ist es der fertige Verkaufspreis.<span id="kvor"></span></p>
+<h2 style="margin-top:32px">Standardpreise, Zeiten und Zuschläge</h2>
+<p>Die Standardpreise gelten nur, wenn oben kein Artikel passt. Zeiten und Zuschläge gelten immer. Jeder geänderte Wert zählt als Firmenwert.</p>
 <div class="bar"><i id="pbar"></i></div><div class="mut" id="pcount"></div>
 <div class="pb" id="pb"></div>
 <details><summary>Woher die Marktwerte kommen</summary>
@@ -148,17 +154,20 @@ const LZ=globalThis.Lesen,bund=new Set(Q.liste.map(t=>t.url).filter(Boolean));
 const T=[...Q.liste,...(window.WEBFUNDE??[]).filter(t=>!bund.has(t.url))].map(t=>t.tage==null?t:{...t,frist:new Date(new Date().setHours(10,0,0,0)+t.tage*864e5).toISOString()});
 const FI=[['name','Firmenname'],['str','Straße und Hausnummer'],['ort','PLZ und Ort'],['tel','Telefon'],['mail','E-Mail'],['ust','USt-IdNr. oder Steuernummer'],['zeichner','Name der unterzeichnenden Person']];
 const KEY='lvkalk2',beispiel=()=>LV.map(l=>({oz:l[0],qty:l[1],text:l[2],o:{}})),job=t=>({pos:t?.lv=='beispiel'?beispiel():[],sel:0,free:false});
-const fresh=()=>({tab:'finden',tid:null,job:null,jobs:{},nein:{},fertig:{},art:'fenster',ablage:'offen',sort:'frist',auf:null,reg:[...VF.START],eig:[],fi:{},p:Object.fromEntries(P.map(x=>[x[0],String(x[2]).replace('.',',')])),own:{},pv:PV,pos:[],sel:0,free:false});
+const fresh=()=>({tab:'finden',tid:null,job:null,jobs:{},nein:{},fertig:{},art:'alle',kat:[],ablage:'offen',sort:'frist',auf:null,reg:[...VF.START],eig:[],fi:{},p:Object.fromEntries(P.map(x=>[x[0],String(x[2]).replace('.',',')])),own:{},pv:PV,pos:[],sel:0,free:false});
 let S=fresh();
 const TY={fenster:'Fenster',tuer:'Haustür',rollladen:'Rollladen',bank:'Fensterbank',demontage:'Demontage',eigen:'Eigener Preis'},MA={kunststoff:'Kunststoff',holz:'Holz',holzalu:'Holz-Alu',alu:'Aluminium'};
-const RX={b:/Breite\s*:?\s*([\d.]+)\s*mm/i,h:/Höhe\s*:?\s*([\d.]+)\s*mm/i,bh:/(\d{1,2}\.?\d{3}|\d{3})\s*(?:mm)?\s*[x×\/]\s*(\d{1,2}\.?\d{3}|\d{3})\s*mm|(\d,\d{1,3})\s*(?:m)?\s*[x×\/]\s*(\d,\d{1,3})\s*m(?![m²])/i,uw:/Uw[^\d]{0,12}(\d[.,]\d+)/i,mat:/Holz-?\s?Alu(?:minium)?|Kunststoff|Aluminium|\bAlu\b|Holz/i,rc:/RC\s?([23])/i,glas:/3-?fach(?:-?verglasung)?|Dreifachverglasung/i,fl:/(zwei|ein|drei)fl[üu]gl?e?lig/i};
+const RX={b:/Breite\s*:?\s*([\d.]+)\s*mm/i,h:/Höhe\s*:?\s*([\d.]+)\s*mm/i,bh:/(\d{1,2}\.?\d{3}|\d{3})\s*(?:mm)?\s*[x×\/]\s*(\d{1,2}\.?\d{3}|\d{3})\s*mm|(\d,\d{1,3})\s*(?:m)?\s*[x×\/]\s*(\d,\d{1,3})\s*m(?![m²])/i,uw:/Uw[^\d]{0,12}(\d[.,]\d+)/i,mat:/Holz-?\s?Alu(?:minium)?|Kunststoff|Aluminium|\bAlu\b|Holz|Kiefer|Fichte|Lärche|Eiche|Meranti/i,rc:/RC\s?([23])/i,glas:/3-?fach(?:-?verglasung)?|Dreifachverglasung/i,fl:/(zwei|ein|drei|[123])-?fl(?:[üu]gl?e?lig|g)?(?![a-zäöü])/i};
 function read(p){const t=p.text,m=k=>RX[k].exec(t),r={};
- r.typ=/demontage|ausbau/i.test(t)?'demontage':/fensterbank/i.test(t)?'bank':/roll+aden/i.test(t)?'rollladen':/t[üu]r(?!m)/i.test(t)&&!/fenster/i.test(t)?'tuer':/fenster/i.test(t)?'fenster':'';
+ r.typ=/demontage|ausbau/i.test(t)?'demontage':/fensterb[aä]nk/i.test(t)?'bank':/roll+[aä]den/i.test(t)?'rollladen':/t[üu]r(?!m)/i.test(t)&&!/fenster/i.test(t)?'tuer':/fenster/i.test(t)?'fenster':'';
  r.b=m('b')?.[1].replace('.','')??'';r.h=m('h')?.[1].replace('.','')??'';if(!r.b&&!r.h){const d=m('bh'),mm=(x,y)=>x?x.replace('.',''):y?String(Math.round(num(y)*1000)):'';if(d){r.b=mm(d[1],d[3]);r.h=mm(d[2],d[4])}}r.uw=m('uw')?.[1].replace('.',',')??'';
- const a=(m('mat')?.[0]??'').toLowerCase();r.mat=/holz.*alu/.test(a)?'holzalu':a.startsWith('alu')?'alu':a;
- r.rc=m('rc')?'ja':'nein';r.glas=m('glas')||num(r.uw)<=1?'ja':'nein';r.fl={ein:1,zwei:2,drei:3}[m('fl')?.[1].toLowerCase()]??1;
+ const a=(m('mat')?.[0]??'').toLowerCase();r.mat=/holz.*alu/.test(a)?'holzalu':/kiefer|fichte|lärche|eiche|meranti/.test(a)?'holz':a.startsWith('alu')?'alu':a;
+ r.rc=m('rc')?'ja':'nein';r.glas=m('glas')||num(r.uw)<=1?'ja':'nein';r.fl={ein:1,zwei:2,drei:3,1:1,2:2,3:3}[m('fl')?.[1].toLowerCase()]??1;
  return{...r,...p.o}}
-function calc(p){const a=read(p),v=k=>num(S.p[k]),bad=[],need=(k,t)=>{bad.push([k,t])},q=num(p.qty);let M=[],min=0;
+// Artikel aus den Firmendaten: der von Hand gewählte, sonst der erste passende (Fenster nur, wenn der Uw-Wert reicht)
+const passend=a=>S.kat.filter(k=>k.typ==a.typ&&(!['fenster','tuer'].includes(a.typ)||k.mat==a.mat)&&num(k.preis)>0);
+const artikel=a=>{if(a.kat=='std'||!a.typ||a.typ=='eigen')return null;const L=passend(a);return L.find(k=>k.id==a.kat)??L.find(k=>a.typ!='fenster'||num(k.uw)<=num(a.uw))??null};
+function calc(p){const a=read(p),nutzt=new Set(),v=k=>{nutzt.add(k);return num(S.p[k])},K=artikel(a),bad=[],need=(k,t)=>{bad.push([k,t])},q=num(p.qty),preis=(n,k)=>K?[esc(K.name||'Artikel')+n,num(K.preis)]:[null,v(k)];let M=[],min=0;
  if(!(q>0))need('qty','Menge fehlt');
  if(p.mehr)need('qty','Im Text stehen mehrere Mengen. Bitte die richtige Menge eintragen.');
  const eh=a.typ=='bank'?'m':'Stk';if(p.unit&&a.typ&&a.typ!='eigen'&&p.unit!=eh)need('qty',`Das Leistungsverzeichnis rechnet in ${p.unit}, das Tool in ${eh}. Bitte Menge umrechnen und eintragen.`);
@@ -166,18 +175,18 @@ function calc(p){const a=read(p),v=k=>num(S.p[k]),bad=[],need=(k,t)=>{bad.push([
  if(['fenster','tuer','rollladen'].includes(a.typ)){if(!(num(a.b)>0))need('b','Breite fehlt');if(!(num(a.h)>0))need('h','Höhe fehlt')}
  if(['fenster','tuer'].includes(a.typ)&&!a.mat)need('mat','Material steht nicht im Text, bitte beim Auftraggeber klären');
  if(a.typ=='tuer'&&a.mat=='holzalu')need('mat','Für Haustüren in Holz-Alu fehlt ein Preis');
- if(a.typ=='fenster'){if(!(num(a.uw)>0))need('uw','Uw-Wert fehlt');else if(num(a.uw)<v('uw_min'))need('uw',`Gefordert ist Uw ${a.uw}, unser System schafft ${S.p.uw_min}`)}
+ if(a.typ=='fenster'){if(!(num(a.uw)>0))need('uw','Uw-Wert fehlt');else if(K&&!(num(K.uw)>0))need('kat','Beim gewählten Artikel fehlt der Uw-Wert');else if(num(a.uw)<(K?num(K.uw):v('uw_min')))need('uw',`Gefordert ist Uw ${a.uw}, ${K?`„${K.name}“`:'unser System'} schafft ${K?K.uw:S.p.uw_min}`)}
  const m2=num(a.b)*num(a.h)/1e6;
- if(a.typ=='fenster'){M=[[`${MA[a.mat]??''}, ${de(m2)} m²`,m2*v(a.mat)]];if(a.glas=='ja')M.push(['3-fach-Glas',m2*v('glas3')]);if(a.rc=='ja')M.push(['Einbruchschutz RC 2',v('rc2')]);M.push(['Dichtung und Befestigung',v('kleinteile')]);min=v('min_fenster')}
- if(a.typ=='tuer'){M=[['Haustür '+(MA[a.mat]??''),v('tuer_'+a.mat)]];if(a.rc=='ja')M.push(['Einbruchschutz RC 2',v('rc2')]);M.push(['Dichtung und Befestigung',v('kleinteile')]);min=v('min_tuer')}
- if(a.typ=='rollladen'){M=[[`Rollladen, ${de(m2)} m²`,m2*v('rollladen')]];min=v('min_rollladen')}
- if(a.typ=='bank'){M=[['Fensterbank je Meter',v('bank')]];min=v('min_bank')}
+ if(a.typ=='fenster'){const[n,e]=preis(`, ${de(m2)} m²`,a.mat);M=[[n??`${MA[a.mat]??''}, ${de(m2)} m²`,m2*e]];if(a.glas=='ja'&&K?.glas!='ja')M.push(['3-fach-Glas',m2*v('glas3')]);if(a.rc=='ja')M.push(['Einbruchschutz RC 2',v('rc2')]);M.push(['Dichtung und Befestigung',v('kleinteile')]);min=v('min_fenster')}
+ if(a.typ=='tuer'){const[n,e]=preis('','tuer_'+a.mat);M=[[n??'Haustür '+(MA[a.mat]??''),e]];if(a.rc=='ja')M.push(['Einbruchschutz RC 2',v('rc2')]);M.push(['Dichtung und Befestigung',v('kleinteile')]);min=v('min_tuer')}
+ if(a.typ=='rollladen'){const[n,e]=preis(`, ${de(m2)} m²`,'rollladen');M=[[n??`Rollladen, ${de(m2)} m²`,m2*e]];min=v('min_rollladen')}
+ if(a.typ=='bank'){const[n,e]=preis(' je Meter','bank');M=[[n??'Fensterbank je Meter',e]];min=v('min_bank')}
  if(a.typ=='demontage'){M=[['Entsorgung',v('entsorgung')]];min=v('min_demontage')}
- if(a.typ=='eigen'){const e=num(a.ep);if(!(e>=0))need('ep','Eigener Einheitspreis fehlt');return{a,bad,M:[['Von Hand eingetragen, ohne Zuschläge',e]],min:0,mat:e,lohn:0,zm:0,zl:0,ep:Math.round(e*100)/100,q,gp:bad.length?0:Math.round(Math.round(e*100)/100*q*100)/100,unit:p.unit||'Stk'}}
+ if(a.typ=='eigen'){const k=S.kat.find(k=>k.id==a.kat&&k.typ=='eigen'),e=num(a.ep||k?.preis);if(!(e>=0))need('ep','Für diese Leistung gibt es keinen Rechenweg. Bitte einen fertigen Preis eintragen, zum Beispiel vom Lieferanten.');return{a,bad,nutzt:[],M:[[k&&!a.ep?esc(k.name)+', fertiger Preis':'Von Hand eingetragen, ohne Zuschläge',e]],min:0,mat:e,lohn:0,zm:0,zl:0,ep:Math.round(e*100)/100,q,gp:bad.length?0:Math.round(Math.round(e*100)/100*q*100)/100,unit:p.unit||'Stk'}}
  const mat=M.reduce((s,x)=>s+x[1],0),lohn=min/60*v('lohn'),zm=mat*v('z_material')/100,zl=lohn*v('z_lohn')/100;
  const ep=Math.round((mat+lohn+zm+zl)*100)/100;
  if(!bad.length&&!Number.isFinite(ep))need('x','In der Preisbasis fehlt ein Wert');
- return{a,bad,M,min,mat,lohn,zm,zl,ep,q,gp:bad.length?0:Math.round(ep*q*100)/100,unit:a.typ=='bank'?'m':'Stk'}}
+ return{a,bad,nutzt:[...nutzt],M,min,mat,lohn,zm,zl,ep,q,gp:bad.length?0:Math.round(ep*q*100)/100,unit:a.typ=='bank'?'m':'Stk'}}
 function pic(c){const a=c.a,W=110,H=130,s=100/2300;let w=(num(a.b)||1200)*s,h=(num(a.h)||1400)*s;const k=Math.min(1.2,100/w,120/h);w*=k;h*=k;const x=(W-w)/2,y=H-h-4,R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${Math.max(w,0)}" height="${Math.max(h,0)}" fill="${f}" stroke="var(--ink)" stroke-width="1.5" ${e}/>`;let g='';
  if(a.typ=='bank')g=R(8,100,94,9,'var(--card)')+R(14,109,86,5,'var(--line)');
  else if(a.typ=='rollladen'){g=R(x-2,y-8,w+4,10,'var(--line)')+R(x,y,w,h,'var(--glass)');for(let i=y+5;i<y+h*.7;i+=5)g+=`<path d="M${x} ${i}h${w}" stroke="var(--ink)"/>`}
@@ -192,12 +201,17 @@ const link=u=>/^https?:\/\//.test(u??'')?`<a class="btn" href="${esc(u)}" target
 const BSP={id:'bsp-1',titel:'Fenstertausch Grundschule Musterstadt',ag:'Stadt Musterstadt (erfunden)',ort:'Chemnitz',nuts:['DED41'],cpv:['45421132'],verfahren:'Öffentliche Ausschreibung',lv:'beispiel'};
 const TT=()=>[...S.eig,...T],cur=()=>[...TT(),BSP].find(t=>t.id==S.tid)??S.job;
 const stash=()=>{if(S.tid)S.jobs[S.tid]={pos:S.pos,sel:S.sel,free:S.free,t:cur()}};
-function openJob(id){stash();const t=[...TT(),BSP].find(t=>t.id==id)??S.jobs[id]?.t,j=S.jobs[id]??job(t);S.tid=id;S.job=t;S.pos=j.pos;S.sel=j.sel;S.free=j.free;S.tab='kalk'}
+function openJob(id){stash();const t=[...TT(),BSP].find(t=>t.id==id)??S.jobs[id]?.t,j=S.jobs[id]??job(t);S.tid=id;S.job=t;S.pos=j.pos.length?j.pos:vorschlag(t);S.sel=j.sel;S.free=j.free;S.tab='kalk'}
+// Bereitet Positionen aus der Kurzbeschreibung vor. Nur was dort steht, nichts wird ergänzt. Fremde Leistungen brauchen einen eigenen Preis.
+const FREMD=/innen(?!fensterb)|brandschutz|\b[TF] ?(?:30|60|90)\b|schallschutz|t[üu]rbl[aä]tt|zarge|wart(?:en|ung)|ausbesser|anstrich|instandsetz|bestandst|reinig|vorhang|trennwand|abdeck|dachfl|glasabsturz|zylinder/i;
+const vorschlag=t=>LZ.umfang(t?.text??'').map(p=>{const x=p.text,b=/fensterb[aä]nk/i.test(x),tu=/t[üu]r(?!m)/i.test(x),eigen=b?false:FREMD.test(x)&&!/au(?:ß|ss)en/i.test(x)||tu&&!/au(?:ß|ss)en|haust|fenstert/i.test(x)||!/fenster|t[üu]r(?!m)|roll+[aä]den/i.test(x);return{...p,kurz:true,o:eigen?{typ:'eigen'}:{}}});
+const weiter=id=>{if(S.tid!=id)openJob(id);const C=S.pos.map(calc);if(C.length&&!C.some(c=>c.bad.length))return angebot(id);const war=S.tab=='kalk'?S.sel:-1,o=C.map((c,i)=>c.bad.length?i:-1).filter(i=>i>=0);S.tab='kalk';S.sel=o.find(i=>i>war)??o[0]??0;draw();if(war<0)scrollTo(0,0)};
 const eur0=n=>de(n,0)+' €',pn=(n,a,b)=>`${n} ${n==1?a:b}`;
 const posVon=t=>t.id==S.tid?S.pos:S.jobs[t.id]?.pos??[],freiVon=t=>t.id==S.tid?S.free:!!S.jobs[t.id]?.free;
 // Auftragswert: berechnet aus dem LV, sonst Schätzwert des Auftraggebers, sonst grob aus Stückzahlen
 function wert(t){const pos=posVon(t),v=k=>num(S.p[k]);
- if(pos.length){const C=pos.map(calc),z={};for(const c of C)if(TY[c.a.typ]&&c.a.typ!='eigen'&&c.q>0)z[c.a.typ]=(z[c.a.typ]??0)+c.q;return{art:'calc',n:C.reduce((s,c)=>s+c.gp,0),offen:C.filter(c=>c.bad.length).length,umfang:Object.entries(z).map(([k,n])=>`${de(n,0)} ${{fenster:'Fenster',tuer:'Haustüren',rollladen:'Rollläden',bank:'m Fensterbank',demontage:'Demontagen'}[k]}`).join(', ')||pn(pos.length,'Position','Positionen')}}
+ const m0=VF.mengen(t.text),gr=t.wert||m0.fenster*v('richt_fenster')+m0.tuer*v('richt_tuer');
+ if(pos.length){const C=pos.map(calc),z={},off=C.filter(c=>c.bad.length).length;if(off&&gr>0)return{art:t.wert?'ag':'grob',n:gr,offen:off,umfang:[m0.fenster&&m0.fenster+' Fenster',m0.tuer&&pn(m0.tuer,'Außentür','Außentüren')].filter(Boolean).join(', ')};for(const c of C)if(TY[c.a.typ]&&c.a.typ!='eigen'&&c.q>0)z[c.a.typ]=(z[c.a.typ]??0)+c.q;return{art:'calc',n:C.reduce((s,c)=>s+c.gp,0),offen:C.filter(c=>c.bad.length).length,umfang:Object.entries(z).map(([k,n])=>`${de(n,0)} ${{fenster:'Fenster',tuer:'Haustüren',rollladen:'Rollläden',bank:'m Fensterbank',demontage:'Demontagen'}[k]}`).join(', ')||pn(pos.length,'Position','Positionen')}}
  const m=VF.mengen(t.text),umfang=[m.fenster&&m.fenster+' Fenster',m.tuer&&pn(m.tuer,'Außentür','Außentüren')].filter(Boolean).join(', ');
  if(t.wert)return{art:'ag',n:t.wert,umfang};
  const n=m.fenster*v('richt_fenster')+m.tuer*v('richt_tuer');return{art:n>0?'grob':'',n:n>0?n:null,umfang}}
@@ -206,9 +220,9 @@ function alle(){const alt=Object.values(S.jobs).map(j=>j.t).filter(t=>t&&t.id!='
   let arten=VF.arten(t);if(t.eigen){const k=new Set(posVon(t).map(p=>({fenster:'fenster',tuer:'tuer',rollladen:'sonne'})[read(p).typ]).filter(Boolean));for(const x of arten)if(x!='neben')k.add(x);arten=k.size?[...k]:['neben']}
   const ort=S.nein[t.id]?'papier':S.fertig[t.id]?'fertig':m.passt?'offen':'aus';return{t,m,arten,ort,w:wert(t)}})}
 const ABL={offen:'Offen',fertig:'PDF erstellt',papier:'Papierkorb',aus:'Aussortiert'},ART={...VF.ARTEN,alle:'Alle'};
-function zeile({t,m,arten,ort,w}){const id=esc(t.id),voll=w.art=='calc'&&!w.offen,g=num(S.p.gewinn),gw=w.n!=null&&w.art!='ag'&&!(w.art=='calc'&&w.offen==posVon(t).length);
- const act=ort=='papier'?`<button data-no="${id}">Zurückholen</button>${t.eigen?`<button data-weg="${id}">Endgültig löschen</button>`:''}`:
- `${voll?`<button class="go" data-pdf="${id}">Angebots-PDF erstellen</button><button data-job="${id}">Kalkulation ansehen</button>`:w.art=='calc'?`<button class="go" data-job="${id}">${pn(w.offen,'Position','Positionen')} klären</button><button data-info="${id}">Infoblatt-PDF</button>`:`<label class="up">Unterlagen hochladen<input type="file" multiple data-up="${id}"></label><button data-info="${id}">Infoblatt-PDF</button>`}<button data-no="${id}">In den Papierkorb</button>`;
+function zeile({t,m,arten,ort,w}){const id=esc(t.id),g=num(S.p.gewinn),gw=w.n!=null&&w.art!='ag'&&!(w.art=='calc'&&w.offen==posVon(t).length);
+ const np=posVon(t).length,act=ort=='papier'?`<button data-no="${id}">Zurückholen</button>${t.eigen?`<button data-weg="${id}">Endgültig löschen</button>`:''}`:
+ `<button class="go" data-angebot="${id}">Angebot erstellen</button>${np?`<span class="${w.offen?'open':'mut'}">${w.offen?`${pn(w.offen,'Position','Positionen')} noch offen`:'Alles berechnet'}</span>`:''}<button data-info="${id}">Infoblatt-PDF</button><button data-no="${id}">In den Papierkorb</button>`;
  return`<tr><td><button class="lk" data-auf="${id}" aria-expanded="${S.auf==t.id}">${esc(t.titel)}</button>${NEU.has(t.id)?'<span class="neu">Neu</span>':''}<br><span class="mut">${esc([t.ag,t.ausfuehrung||t.ort].filter(Boolean).join(', '))}</span>${ort=='fertig'&&!freiVon(t)?'<br><span class="open">Seit dem PDF geändert</span>':''}</td>
  <td data-l="Art">${arten.map(a=>`<span class="tag">${VF.ARTEN[a]}</span>`).join('')}</td>
  <td data-l="Abgabe">${t.frist?`${new Date(t.frist).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'})}<br><span class="${m.tage<7?'open':'mut'}">${new Date(t.frist)<new Date()?'abgelaufen':m.tage<1?'heute oder morgen':'noch '+pn(m.tage,'Tag','Tage')}</span>`:'<span class="open">fehlt</span>'}</td>
@@ -221,15 +235,16 @@ function drawList(){
  const q=S.such?.trim().toLowerCase(),A=alle(),hier=A.filter(x=>x.ort==S.ablage),inArt=(x,a)=>a=='alle'||x.arten.includes(a);
  const L=hier.filter(x=>inArt(x,S.art)&&(!q||[x.t.titel,x.t.ag,x.t.ort,x.t.ausfuehrung,x.t.text,x.t.nummer].join(' ').toLowerCase().includes(q)));
  const K={titel:(a,b)=>a.t.titel.localeCompare(b.t.titel,'de'),frist:(a,b)=>(a.t.frist?+new Date(a.t.frist):1e15)-(b.t.frist?+new Date(b.t.frist):1e15),wert:(a,b)=>(b.w.n??-1)-(a.w.n??-1)};L.sort(K[S.sort]??K.frist);
+ const rang=x=>x.arten.includes('fenster')?0:x.arten.includes('neben')?2:1,GR=['Fenster','Türen, Rollläden und Verglasung','Fenster nur am Rande erwähnt'].map((n,i)=>[n,L.filter(x=>rang(x)==i)]);
  $('fstand').innerHTML=(Q.beispiel?'<span class="open">Beispieldaten: Diese Ausschreibungen sind erfunden.</span>':`${(Q.gelesen??0).toLocaleString('de-DE')} Bekanntmachungen durchsucht, Stand ${dt(Q.stand)}.${Date.now()-new Date(Q.stand)>1728e5?` <span class="open">Die Liste ist älter als zwei Tage. ${GETEILT?'Diese Vorschau aktualisiert sich nicht selbst.':window.SERVER?'Unter „Webseiten“ neu prüfen.':'Starte das Tool über die Start-Datei, dann wird sie aktualisiert.'}</span>`:''}${Q.luecken?` <span class="open">${Q.luecken} Abrufe sind fehlgeschlagen, es können Ausschreibungen fehlen.</span>`:''}`)+(voll?' <span class="open">Der Speicher des Browsers ist voll. Änderungen werden nicht gesichert.</span>':'');
  $('ansicht').innerHTML=Object.entries(ABL).map(([k,l])=>`<button data-ablage="${k}" id="ab_${k}" aria-pressed="${S.ablage==k}">${l} ${A.filter(x=>x.ort==k).length}</button>`).join('');
- $('rmsg').textContent=`Steht „grob“ dabei, ist es nur eine Schätzung: Anzahl der Fenster mal ${S.p.richt_fenster} €, Außentüren mal ${S.p.richt_tuer} €. Als möglicher Gewinn gelten ${S.p.gewinn} % davon. ${['richt_fenster','richt_tuer','gewinn'].some(k=>!S.own[k])?'Diese Zahlen sind Durchschnittswerte und Annahmen, nicht die eures Betriebs. Ändern kannst du sie unter „Preise und Firma“.':'Das sind eure eigenen Zahlen aus „Preise und Firma“.'} Der genaue Preis entsteht erst, wenn du die Unterlagen hochlädst.`;
+ $('rmsg').textContent=`Steht „grob“ dabei, ist es nur eine Schätzung: Anzahl der Fenster mal ${S.p.richt_fenster} €, Außentüren mal ${S.p.richt_tuer} €. Als möglicher Gewinn gelten ${S.p.gewinn} % davon. ${['richt_fenster','richt_tuer','gewinn'].some(k=>!S.own[k])?'Diese Zahlen sind Durchschnittswerte und Annahmen, nicht die eures Betriebs. Ändern kannst du sie unter „Firmendaten“.':'Das sind eure eigenen Zahlen aus „Firmendaten“.'} Den genauen Preis berechnet das Tool, wenn du auf „Angebot erstellen“ klickst.`;
  $('arten').innerHTML=Object.entries(ART).filter(([k])=>k==S.art||k=='fenster'||k=='alle'||hier.some(x=>inArt(x,k))).map(([k,l])=>`<button data-art="${k}" id="ar_${k}" aria-pressed="${S.art==k}">${l} ${hier.filter(x=>inArt(x,k)).length}</button>`).join('');
  const th=(k,l,c='')=>`<th class="${c}"><button data-sort="${k}" id="so_${k}"${S.sort==k?` aria-sort="${k=='wert'?'descending':'ascending'}"`:''}>${l}${S.sort==k?(k=='wert'?' ↓':' ↑'):''}</button></th>`;
- $('tl').innerHTML=L.length?`<table id="tt"><thead><tr>${th('titel','Ausschreibung')}<th>Art</th>${th('frist','Abgabe')}<th>Umfang</th>${th('wert','Auftragswert netto','n')}<th class="n">Möglicher Gewinn</th><th>Nächster Schritt</th></tr></thead><tbody>${L.map(zeile).join('')}</tbody></table>`:`<p class="box">${{offen:q||S.art!='alle'?'Mit diesem Filter ist nichts offen.':'Alles durchgesehen. Neue Ausschreibungen erscheinen nach der nächsten Prüfung.',fertig:'Noch kein Angebots-PDF erstellt.',papier:'Der Papierkorb ist leer.',aus:'Nichts aussortiert.'}[S.ablage]}</p>`;
+ $('tl').innerHTML=L.length?`<table id="tt"><thead><tr>${th('titel','Ausschreibung')}<th>Art</th>${th('frist','Abgabe')}<th>Umfang</th>${th('wert','Auftragswert netto','n')}<th class="n">Möglicher Gewinn</th><th>Nächster Schritt</th></tr></thead><tbody>${GR.map(([n,X])=>X.length?(GR.filter(g=>g[1].length).length>1?`<tr class="grp"><th colspan="7">${n} (${X.length})</th></tr>`:'')+X.map(zeile).join(''):'').join('')}</tbody></table>`:`<p class="box">${{offen:q||S.art!='alle'?'Mit diesem Filter ist nichts offen.':'Alles durchgesehen. Neue Ausschreibungen erscheinen nach der nächsten Prüfung.',fertig:'Noch kein Angebots-PDF erstellt.',papier:'Der Papierkorb ist leer.',aus:'Nichts aussortiert.'}[S.ablage]}</p>`;
  for(const e of document.querySelectorAll('[data-r]'))e.checked=S.reg.includes(e.dataset.r)}
 let voll=false;
-const entwurf=()=>{const r=[];if(cur()?.id?.startsWith('bsp-'))r.push('Ausschreibung ist erfunden');const n=P.filter(x=>!x[3]&&!S.own[x[0]]).length;if(n)r.push(`${n} Preise sind keine Firmenwerte`);return r};
+const entwurf=()=>{const r=[];if(S.pos.some(p=>p.kurz))r.push('Leistungsverzeichnis fehlt');if(cur()?.id?.startsWith('bsp-'))r.push('Ausschreibung ist erfunden');const n=new Set(S.pos.flatMap(p=>calc(p).nutzt).filter(k=>!S.own[k])).size;if(n)r.push(`${n} Preise sind keine Firmenwerte`);return r};
 // Was in der Kalkulation von Hand geändert wurde, muss im Angebot stehen, sonst wäre etwas anderes angeboten als berechnet
 const ON={b:'Breite mm',h:'Höhe mm',mat:'Material',uw:'Uw',glas:'3-fach-Glas',rc:'RC 2'};
 const abw=p=>Object.entries(p.o).filter(([k,v])=>ON[k]&&v!==''&&String(v)!==String(read({...p,o:{}})[k])).map(([k,v])=>`${ON[k]} ${TY[v]??MA[v]??v}`).join(', ');
@@ -278,28 +293,51 @@ function draw(){
  $('strip').innerHTML=C.map((c,i)=>`<button id="s${i}" data-sel="${i}" aria-pressed="${i==S.sel}">${pic(c)}<span>${esc(S.pos[i].oz)}<br>${TY[c.a.typ]??'Unklar'}, ${esc(S.pos[i].qty)} ${c.unit}</span>${c.bad.length?'<span class="open">Klären</span>':`<span>${eur(c.gp)}</span>`}</button>`).join('');
  $('strip').scrollLeft=sx;
  $('sum').innerHTML=`<div><b>${eur(net)}</b><span>netto${open?', ohne offene Positionen':''}</span></div><div><b class="${open?'open':''}">${open} von ${C.length}</b><span>Positionen offen</span></div><div><b>${de(C.reduce((s,c)=>s+(c.bad.length?0:c.min*c.q/60),0),0)} h</b><span>Montagezeit</span></div>`;
- if(!S.pos.length){$('strip').innerHTML='';$('sum').innerHTML='';$('lvbox').open=true;$('det').innerHTML='<h2>Leistungsverzeichnis fehlt noch</h2><p>Lade die Vergabeunterlagen von der Plattform und füge die Positionen hier ein. Ohne Mengen und Maße gibt es keinen Preis.</p><div class="row">'+link(J?.url)+'</div>'}else{
+ $('weiter').dataset.angebot=S.tid??'';$('weiter').hidden=!C.length;$('weiter').textContent=open?'Nächste offene Position':'Angebot erstellen';
+ const kurz=S.pos.some(p=>p.kurz);$('grund').innerHTML=!C.length||kurz?`<div class="warn"><b>${C.length?`${pn(C.length,'Position','Positionen')} aus der Bekanntmachung vorbereitet`:'In der Bekanntmachung stehen keine Mengen'}</b><p style="margin:6px 0 10px">${C.length?'Das ist nur die Kurzfassung. Zum Üben und Schätzen reicht sie. ':''}Für ein gültiges Angebot brauchst du das Leistungsverzeichnis des Auftraggebers mit allen Maßen. Lade es auf der Vergabeplattform herunter und füge es hier ein, dann füllt das Tool alle Positionen selbst.</p><div class="row">${link(J?.url)}<label class="up">Leistungsverzeichnis einfügen<input type="file" multiple data-up="cur"></label></div></div>`:`<div class="row" style="margin-bottom:12px"><label class="up">Anderes Leistungsverzeichnis einfügen<input type="file" multiple data-up="cur"></label></div>`;
+ if(!S.pos.length){$('strip').innerHTML='';$('sum').innerHTML='';$('det').innerHTML=''}else{
  const p=S.pos[S.sel],c=C[S.sel],a=c.a,bk=c.bad.map(b=>b[0]),fld=(k,l,h)=>`<label class="${bk.includes(k)?'miss':''}">${l}${h}</label>`,inp=(k,v)=>`<input id="f_${k}" data-f="${k}" inputmode="decimal" value="${esc(v)}">`,sel=(k,o)=>`<select id="f_${k}" data-f="${k}"><option value="">Bitte wählen</option>${Object.entries(o).map(([v,l])=>`<option value="${v}"${a[k]==v?' selected':''}>${l}</option>`).join('')}</select>`,yn={ja:'Ja',nein:'Nein'};
- const dim=['fenster','tuer','rollladen'].includes(a.typ),mt=['fenster','tuer'].includes(a.typ);
+ const dim=['fenster','tuer','rollladen'].includes(a.typ),mt=['fenster','tuer'].includes(a.typ),kw=a.typ=='eigen'?S.kat.filter(k=>k.typ=='eigen'&&num(k.preis)>=0):passend(a);
  $('det').innerHTML=`<div class="two"><div><h2>Position ${esc(p.oz)}</h2><p>${hl(p.text)}</p>${c.bad.length?`<div class="warn" role="status">${c.bad.map(b=>esc(b[1])).join('<br>')}</div>`:''}
- <div class="f">${fld('typ','Leistung',sel('typ',TY))}${a.typ=='eigen'?fld('ep','Einheitspreis netto in €',inp('ep',a.ep??'')):''}${fld('qty','Menge ('+c.unit+')',inp('qty',p.qty))}${dim?fld('b','Breite in mm',inp('b',a.b))+fld('h','Höhe in mm',inp('h',a.h)):''}${mt?fld('mat','Material',sel('mat',MA)):''}${a.typ=='fenster'?fld('uw','Uw-Wert',inp('uw',a.uw))+fld('glas','3-fach-Glas',sel('glas',yn)):''}${mt?fld('rc','RC 2',sel('rc',yn)):''}</div>
+ <div class="f">${fld('typ','Leistung',sel('typ',TY))}${a.typ=='eigen'?fld('ep','Einheitspreis netto in €',inp('ep',a.ep??'')):''}${fld('qty','Menge ('+c.unit+')',inp('qty',p.qty))}${dim?fld('b','Breite in mm',inp('b',a.b))+fld('h','Höhe in mm',inp('h',a.h)):''}${mt?fld('mat','Material',sel('mat',MA)):''}${a.typ=='fenster'?fld('uw','Uw-Wert',inp('uw',a.uw))+fld('glas','3-fach-Glas',sel('glas',yn)):''}${mt?fld('rc','RC 2',sel('rc',yn)):''}${kw.length?`<label class="${bk.includes('kat')?'miss':''}">Artikel aus Firmendaten<select id="f_kat" data-f="kat"><option value="">${a.typ=='eigen'?'Keiner':'Automatisch'}</option>${kw.map(k=>`<option value="${esc(k.id)}"${a.kat==k.id?' selected':''}>${esc(k.name)}, ${esc(k.preis)} €</option>`).join('')}${a.typ=='eigen'?'':`<option value="std"${a.kat=='std'?' selected':''}>Standardpreis</option>`}</select></label>`:''}</div>${a.typ=='eigen'&&num(a.ep)>0?'<button id="merk" style="margin-bottom:12px">Preis in Firmendaten merken</button>':''}
  <label for="f_text">LV-Text bearbeiten, Angaben werden neu erkannt</label><textarea id="f_text" data-f="text">${esc(p.text)}</textarea>
  <div class="row" style="margin-top:10px"><button id="add">Position hinzufügen</button><button id="del"${S.pos.length<2?' disabled':''}>Position löschen</button></div></div>
  <div class="calc"><h3>So entsteht der Einheitspreis</h3>${c.bad.length?'<p>Der Preis erscheint, sobald die markierten Angaben geklärt sind.</p>':c.M.map(m=>`<div><span>${m[0]}</span><span>${eur(m[1])}</span></div>`).join('')+(a.typ=='eigen'?'':`<div><span>Lohn, ${de(c.min,0)} Minuten</span><span>${eur(c.lohn)}</span></div><div><span>Zuschlag Material, ${esc(S.p.z_material)} %</span><span>${eur(c.zm)}</span></div><div><span>Zuschlag Lohn, ${esc(S.p.z_lohn)} %</span><span>${eur(c.zl)}</span></div>`)+`<div class="t"><span>Einheitspreis netto</span><span>${eur(c.ep)}</span></div><div class="t"><span>${esc(p.qty)} ${c.unit} gesamt</span><span>${eur(c.gp)}</span></div>`}</div></div>`}
  $('info').hidden=!S.tid;$('pbar').style.width=own/P.length*100+'%';$('pcount').textContent=`${own} von ${P.length} Werten sind Firmenwerte. Der Rest sind Marktwerte aus dem Internet und ${pn(ANNAHME.filter(k=>!S.own[k]).length,'Annahme','Annahmen')}.`;
  for(const x of P){const e=$('p_'+x[0]);if(e.value!==S.p[x[0]])e.value=S.p[x[0]];$('t_'+x[0]).textContent=stufe(x[0]);$('t_'+x[0]).className=S.own[x[0]]?'ok':''}
- const tax=Math.round(net*19)/100;
+ drawKat();const tax=Math.round(net*19)/100;
  $('offer').innerHTML=`<p>${!S.pos.length?'<span class="open">Das Leistungsverzeichnis fehlt noch.</span>':open?`<span class="open">Noch ${open} ${open==1?'Position':'Positionen'} klären</span>, dann lässt sich das Angebot freigeben.`:S.free?'<b>Freigegeben.</b> Jede weitere Änderung hebt die Freigabe wieder auf.':'Alle Positionen sind berechnet. Bitte vor der Freigabe prüfen.'}</p>${S.pos.some(abw)?`<div class="warn"><b>Abweichungen vom Text des Leistungsverzeichnisses</b><br>${S.pos.filter(abw).map(p=>esc(p.oz+': '+abw(p))).join('<br>')}<br><span class="mut">Abweichungen können bei öffentlichen Vergaben zum Ausschluss führen. Vorher mit der Vergabestelle klären.</span></div>`:''}<table><thead><tr><th>Position</th><th class="n">Menge</th><th class="n ep">Einheitspreis</th><th class="n">Gesamt</th></tr></thead><tbody>${C.map((c,i)=>`<tr><td>${esc(S.pos[i].oz)} ${TY[c.a.typ]??'Unklar'}</td><td class="n">${esc(S.pos[i].qty)} ${c.unit}</td><td class="n ep">${c.bad.length?'offen':eur(c.ep)}</td><td class="n">${c.bad.length?'<span class="open">offen</span>':eur(c.gp)}</td></tr>`).join('')}<tr><td>Netto</td><td></td><td class="ep"></td><td class="n">${eur(net)}</td></tr><tr><td>19 % MwSt.</td><td></td><td class="ep"></td><td class="n">${eur(tax)}</td></tr><tr><td><b>Brutto</b></td><td></td><td class="ep"></td><td class="n"><b>${eur(net+tax)}</b></td></tr></tbody></table>`;
  $('free').disabled=!S.pos.length||open>0||S.free;$('copy').disabled=!S.free;
  const miss=FI.filter(x=>x[0]!='ust'&&!S.fi[x[0]]?.trim()).map(x=>x[1]);$('pdf').disabled=!S.free||miss.length>0;
- $('pdfmsg').textContent=[miss.length?'Für das PDF fehlt unter „Preise und Firma“: '+miss.join(', ')+'.':'',entwurf().length?'Das PDF wird als Entwurf gekennzeichnet: '+entwurf().join(', ')+'.':''].filter(Boolean).join(' ');
+ $('pdfmsg').textContent=[miss.length?'Für das PDF fehlt unter „Firmendaten“: '+miss.join(', ')+'.':'',entwurf().length?'Das PDF wird als Entwurf gekennzeichnet: '+entwurf().join(', ')+'.':''].filter(Boolean).join(' ');
  if(fid&&f!==document.activeElement){const e=$(fid);e?.focus({preventScroll:true});try{if(ss!=null)e.setSelectionRange(ss,se)}catch{}}
- stash();try{localStorage.setItem(KEY,JSON.stringify(S));voll=false}catch{if(!voll){voll=true;drawList()}}}
+ stash();sichere();try{localStorage.setItem(KEY,JSON.stringify(S));voll=false}catch{if(!voll){voll=true;drawList()}}}
+const KT={fenster:'Fenster',tuer:'Haustür',rollladen:'Rollladen',bank:'Fensterbank',eigen:'Sonstiges'},KE={fenster:'je m²',tuer:'je Stück',rollladen:'je m²',bank:'je Meter',eigen:'fertiger Preis je Einheit'};
+function drawKat(){const f=(i,k,l,h)=>`<td data-l="${l}">${h(`id="k_${i}_${k}" data-k="${i}:${k}" aria-label="${l}"`)}</td>`,opt=(o,w,leer)=>(leer?`<option value="">${leer}</option>`:'')+Object.entries(o).map(([v,l])=>`<option value="${v}"${v==w?' selected':''}>${l}</option>`).join('');
+ $('katl').innerHTML=S.kat.length?`<table><thead><tr><th>Bezeichnung</th><th>Art</th><th>Material</th><th>Preis netto in €</th><th>Uw-Wert</th><th>3-fach-Glas dabei</th><th></th></tr></thead><tbody>${S.kat.map((x,i)=>{const mt=['fenster','tuer'].includes(x.typ);return`<tr>${f(i,'name','Bezeichnung',a=>`<input ${a} value="${esc(x.name)}">`)}${f(i,'typ','Art',a=>`<select ${a}>${opt(KT,x.typ)}</select>`)}${mt?f(i,'mat','Material',a=>`<select ${a}>${opt(MA,x.mat,'Bitte wählen')}</select>`):'<td></td>'}${f(i,'preis','Preis netto in €',a=>`<input ${a} inputmode="decimal" value="${esc(x.preis)}"><span class="${num(x.preis)>0?'mut':'open'}">${num(x.preis)>0?KE[x.typ]:'Preis fehlt'}</span>`)}${x.typ=='fenster'?f(i,'uw','Uw-Wert',a=>`<input ${a} inputmode="decimal" value="${esc(x.uw??'')}">${num(x.uw)>0?'':'<span class="open">fehlt</span>'}`)+f(i,'glas','3-fach-Glas dabei',a=>`<select ${a}>${opt({ja:'Ja',nein:'Nein'},x.glas)}</select>`):'<td></td><td></td>'}<td><button data-kweg="${i}">Entfernen</button></td></tr>`}).join('')}</tbody></table>`:'<p class="box">Noch keine eigenen Artikel. Bis dahin rechnet das Tool mit den Standardpreisen weiter unten.</p>'}
+const neuId2=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Preisliste mit Kopfzeile. Zeilen ohne brauchbaren Preis werden gemeldet, nicht geraten.
+function preisliste(text){const Z=text.split('\n').map(l=>l.replace(/\r$/,'')),tr=Z.some(l=>l.includes('\t'))?'\t':';',R=Z.map(l=>l.split(tr).map(c=>c.trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"')));
+ const SP={name:/^(bezeichnung|artikel|name|produkt|beschreibung)/i,preis:/preis|^(ek|vk)\b/i,typ:/^(art|leistung|typ|kategorie)$/i,mat:/^(material|werkstoff)/i,einheit:/^(einheit|me)$/i,uw:/^(uw|u-?wert)/i,glas:/glas/i};
+ const h=R.findIndex(c=>c.some(x=>SP.name.test(x))&&c.some(x=>SP.preis.test(x)));if(h<0)return null;const ix=Object.fromEntries(Object.entries(SP).map(([k,re])=>[k,R[h].findIndex(x=>re.test(x))])),neu=[],nicht=[];
+ for(let i=h+1;i<R.length;i++){const g=k=>ix[k]<0?'':R[i][ix[k]]??'',name=g('name');if(!R[i].some(Boolean))continue;const preis=g('preis').replace(/[€\s]|EUR/gi,'');if(/^beispiel/i.test(name)){nicht.push(`Zeile ${i+1}: Beispielzeile`);continue}if(!name||!(num(preis)>0)){nicht.push(`Zeile ${i+1}: ${name?'Preis fehlt':'Bezeichnung fehlt'}`);continue}
+  const t=read({text:g('typ'),o:{}}).typ||(/sonst/i.test(g('typ'))?'eigen':read({text:name,o:{}}).typ),typ=KT[t]?t:'eigen',e=LZ.norm(g('einheit')),soll={fenster:'m²',rollladen:'m²',tuer:'Stk',bank:'m'}[typ];if(e&&soll&&e!=soll){nicht.push(`Zeile ${i+1}: Preis je ${g('einheit')}, gebraucht wird je ${soll}`);continue}
+  neu.push({name,typ,mat:read({text:g('mat')||name,o:{}}).mat,preis:preis.includes(',')?preis:preis.replace('.',','),uw:g('uw').replace('.',','),glas:/^(ja|x|3|j)/i.test(g('glas'))?'ja':'nein'})}
+ return{neu,nicht}}
+async function ladePreise(f){const m=$('kmsg');m.textContent='Preisliste wird gelesen …';const[r]=await lies(f.name,new Uint8Array(await f.arrayBuffer())),e=preisliste(r.roh??r.text);
+ if(!e){m.textContent=r.hinweis?`${f.name}: ${r.hinweis}.`:'Keine Kopfzeile mit „Bezeichnung“ und „Preis“ gefunden. Es wurde nichts geändert.';return}
+ let a=0,n=0;for(const x of e.neu){const alt=S.kat.find(k=>k.name==x.name&&k.typ==x.typ);if(alt){Object.assign(alt,{...x,id:alt.id});a++}else{S.kat.push({id:neuId2(),...x});n++}}
+ change(true);m.textContent=`${n} neu, ${a} aktualisiert.${e.nicht.length?` Nicht übernommen: ${e.nicht.slice(0,8).join('; ')}${e.nicht.length>8?` und ${e.nicht.length-8} weitere`:''}.`:''} Bitte kurz prüfen.`}
+// Mit der Start-Datei liegen Firmendaten zusätzlich als Datei auf dem Rechner, damit sie das Leeren des Browsers überstehen
+let zuletzt='',sper;const firma=()=>({p:Object.fromEntries(Object.keys(S.own).filter(k=>S.own[k]).map(k=>[k,S.p[k]])),own:S.own,kat:S.kat,fi:S.fi});
+function sichere(){if(!window.SERVER)return;const j=JSON.stringify(firma());if(j==zuletzt)return;zuletzt=j;S.fstand=Date.now();clearTimeout(sper);sper=setTimeout(()=>api('firma',{...firma(),stand:S.fstand}).then(()=>{if(/gesichert/.test($('kmsg').textContent))$('kmsg').textContent=''}).catch(()=>{zuletzt='';$('kmsg').textContent='Firmendaten konnten nicht als Datei gesichert werden. Läuft der Starter noch?'}),400)}
+function holeFirma(){const F=window.FIRMA;if(!F)return;if(F.stand>(S.fstand??0)){for(const k in F.p)S.p[k]=F.p[k];S.own=F.own;S.kat=F.kat;S.fi=F.fi;S.fstand=F.stand;S.free=false;for(const j of Object.values(S.jobs))j.free=false}zuletzt=JSON.stringify({p:F.p,own:F.own,kat:F.kat,fi:F.fi})}
+$('wo').textContent=window.SERVER?'Alle Firmendaten liegen auf diesem Rechner im Ordner daten/lokal.':'Alle Firmendaten bleiben in diesem Browser gespeichert.';if(!GETEILT)$('kvor').innerHTML=' <a href="daten/preisliste-vorlage.csv" download style="color:inherit">Vorlage herunterladen</a>';
 const change=(alle)=>{S.free=false;if(alle)for(const j of Object.values(S.jobs))j.free=false;$('msg').textContent='';draw()};
 $('reg').innerHTML=Object.entries(VF.REGIONEN).map(([k,v])=>`<label><input type="checkbox" data-r="${k}">${v}</label>`).join('');
 $('fi').innerHTML=FI.map(x=>`<label for="i_${x[0]}">${x[1]}<input id="i_${x[0]}" data-i="${x[0]}"></label>`).join('');
 $('pb').innerHTML=P.map(x=>`<label for="p_${x[0]}">${x[1]}<input id="p_${x[0]}" data-p="${x[0]}" inputmode="decimal"><span id="t_${x[0]}"></span></label>`).join('');
-document.addEventListener('input',e=>{const d=e.target.dataset,p=S.pos[S.sel];if(e.target.id=='such'){S.such=e.target.value;return drawList()}if(d.r){S.reg=Object.keys(VF.REGIONEN).filter(k=>document.querySelector(`[data-r=${k}]`).checked);return draw()}if(d.i)S.fi[d.i]=e.target.value;else if(d.p){S.p[d.p]=e.target.value;S.own[d.p]=true}else if(d.f=='text'){p.text=e.target.value;p.o={}}else if(d.f=='qty'){p.qty=e.target.value;delete p.mehr;delete p.unit}else if(d.f)p.o[d.f]=e.target.value;else return;change(d.i||d.p)});
+document.addEventListener('input',e=>{const d=e.target.dataset,p=S.pos[S.sel];if(e.target.id=='such'){S.such=e.target.value;return drawList()}if(d.r){S.reg=Object.keys(VF.REGIONEN).filter(k=>document.querySelector(`[data-r=${k}]`).checked);return draw()}if(d.i)S.fi[d.i]=e.target.value;else if(d.k){const[i,k]=d.k.split(':');S.kat[i][k]=e.target.value;return change(true)}else if(d.p){S.p[d.p]=e.target.value;S.own[d.p]=true}else if(d.f=='text'){p.text=e.target.value;p.o={}}else if(d.f=='qty'){p.qty=e.target.value;delete p.mehr;delete p.unit}else if(d.f)p.o[d.f]=e.target.value;else return;change(d.i||d.p)});
 // ---- Dateien lesen
 async function entschluessle(b){const kopf=new TextDecoder('latin1').decode(b.subarray(0,200)),cs=/encoding=["']([\w-]+)/i.exec(kopf)?.[1];try{return new TextDecoder(cs??'utf-8',{fatal:!cs}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}}
 const skript=u=>new Promise((f,x)=>{const e=document.createElement('script');e.src=u;e.onload=f;e.onerror=()=>x(new Error('Baustein zum PDF-Lesen fehlt'));document.head.append(e)});
@@ -314,8 +352,8 @@ async function lies(name,b,tiefe=0){const end=name.split('.').pop().toLowerCase(
   if(/^x8\d$/.test(end)||end=='xml'){const s=await entschluessle(b);if(!/GAEB/.test(s.slice(0,2000)))return A({hinweis:'ist keine GAEB-Datei'});const g=LZ.gaeb(xmlVon(s));return A({...g,gaeb:true,hinweis:'GAEB gelesen, bitte Mengen mit dem Original vergleichen'})}
   if(/^[dp]8\d$/.test(end))return A({hinweis:'ist ein älteres GAEB-Format, das Tool liest bisher nur X81 und X83'});
   if(end=='docx'){const d=xmlVon(str(zip()['word/document.xml'])),W=(e,n)=>[...e.getElementsByTagNameNS('*',n)];return A(ausText(W(d,'p').map(p=>W(p,'t').map(t=>t.textContent).join('')).join('\n')))}
-  if(end=='xlsx'){const z=zip(),W=(e,n)=>[...e.getElementsByTagNameNS('*',n)],ss=z['xl/sharedStrings.xml']?W(xmlVon(str(z['xl/sharedStrings.xml'])),'si').map(x=>W(x,'t').map(t=>t.textContent).join('')):[],out=[];
-   for(const k of Object.keys(z).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort())for(const r of W(xmlVon(str(z[k])),'row'))out.push(W(r,'c').map(c=>{const v=W(c,'v')[0]?.textContent??W(c,'t').map(t=>t.textContent).join('');return(c.getAttribute('t')=='s'?ss[v]??'':v).replace(/[\t\n]/g,' ')}).join('\t'));return A(ausText(out.join('\n')))}
+  if(end=='xlsx'){const z=zip(),W=(e,n)=>[...e.getElementsByTagNameNS('*',n)],ss=z['xl/sharedStrings.xml']?W(xmlVon(str(z['xl/sharedStrings.xml'])),'si').map(x=>W(x,'t').map(t=>t.textContent).join('')):[],out=[],roh=[],wertC=c=>{const v=W(c,'v')[0]?.textContent??W(c,'t').map(t=>t.textContent).join('');return(c.getAttribute('t')=='s'?ss[v]??'':v).replace(/[\t\n]/g,' ')};
+   for(const k of Object.keys(z).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort())for(const r of W(xmlVon(str(z[k])),'row'))out.push(W(r,'c').map(wertC).join('\t')),roh.push(W(r,'c').reduce((z,c,i)=>{const n=[...(c.getAttribute('r')??'').replace(/\d/g,'')].reduce((s,x)=>s*26+x.charCodeAt(0)-64,0)-1;z[n<0?i:n]=wertC(c);return z},[]).join('\t'));return A({...ausText(out.join('\n')),roh:roh.join('\n')})}
   if(['txt','csv','tsv','htm','html'].includes(end)){let t=await entschluessle(b);if(end[0]=='h')t=new DOMParser().parseFromString(t,'text/html').body.innerText;return A(ausText(t))}
   return A({hinweis:'Dateityp wird nicht gelesen'})
  }catch(x){return A({hinweis:'konnte nicht gelesen werden: '+(x.name=='PasswordException'?'Datei ist mit Passwort geschützt':x.message)})}}
@@ -328,7 +366,7 @@ async function liesAlle(files){const R=[];for(const f of files)R.push(...await l
 const ortFeld=iso=>{if(!iso)return'';const p=Object.fromEntries(new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
 const vonFeld=v=>{const[d,z]=v.split('T'),[y,m,t]=d.split('-');return LZ.ortszeit(`${t}.${m}.${y}`,z.slice(0,5))};
 let neuLv=null,neuText='',neuId=null;
-function neuLeer(){neuLv=null;neuText='';neuId=null;$('nf').reset();$('nmsg').textContent='';$('nt').textContent='Ausschreibung hochladen'}
+function neuLeer(){neuLv=null;neuText='';neuId=null;$('nf').reset();$('nmsg').textContent='';$('nt').textContent='Eigene Anfrage hinzufügen'}
 async function hochladen(files){if(!files.length)return;$('nmsg').textContent='Dateien werden gelesen …';const r=await liesAlle(files),F=$('nf').elements,setz=(k,v)=>{if(v&&!F[k].value)F[k].value=v.trim().slice(0,200)};
  neuLv=r.lv?.pos??neuLv;neuText=r.text;const f=LZ.fristAusText(r.text);
  setz('titel',r.lv?.titel||/(?:Baumaßnahme|Bauvorhaben|Maßnahme|Projekt)\s*:?\s*\n?\s*([^\n]{5,150})/.exec(r.text)?.[1]||files[0].name.replace(/\.\w+$/,'').replace(/_/g,' '));
@@ -336,9 +374,9 @@ async function hochladen(files){if(!files.length)return;$('nmsg').textContent='D
  $('nmsg').textContent=r.msg+' Bitte die Angaben unten prüfen'+(f.frist?', besonders die Abgabefrist.':'. Eine Abgabefrist wurde nicht gefunden.')}
 async function ladeZu(id,files){if(!files.length)return;const m=S.tab=='kalk'?$('lvmsg'):$('lmsg');m.textContent='Dateien werden gelesen …';const r=await liesAlle(files);
  if(!r.lv){m.textContent=r.msg+' Du kannst die Positionen in der Kalkulation einfügen.';return}
- if(id!='cur')openJob(id);if(S.pos.length&&!await frage(`${pn(S.pos.length,'vorhandene Position','vorhandene Positionen')} durch ${r.lv.pos.length} neue ersetzen?`,'Ersetzen')){m.textContent='Nichts geändert.';return}
+ if(id!='cur')openJob(id);if(S.pos.some(p=>!p.kurz)&&!await frage(`${pn(S.pos.length,'vorhandene Position','vorhandene Positionen')} durch ${r.lv.pos.length} neue ersetzen?`,'Ersetzen')){m.textContent='Nichts geändert.';return}
  S.pos=r.lv.pos;S.sel=0;$('lmsg').textContent='';change();$('lvmsg').textContent=r.msg;scrollTo(0,0)}
-document.addEventListener('change',async e=>{const i=e.target;if(i.type!='file')return;const f=[...i.files];i.value='';if(i.id=='nfile')await hochladen(f);else if(i.dataset.up)await ladeZu(i.dataset.up,f)});
+document.addEventListener('change',async e=>{const i=e.target;if(i.type!='file')return;const f=[...i.files];i.value='';if(i.id=='kfile'){if(f[0])await ladePreise(f[0])}else if(i.id=='nfile')await hochladen(f);else if(i.dataset.up)await ladeZu(i.dataset.up,f)});
 for(const n of['dragover','dragleave','drop'])$('drop').addEventListener(n,e=>{e.preventDefault();$('drop').classList.toggle('over',n=='dragover');if(n=='drop')hochladen([...e.dataTransfer.files])});
 // ---- Angebots-PDF mit Freigabe
 function frag(titel,html,knoepfe){$('dlgt').textContent=titel;$('dlgb').innerHTML=html;$('dlga').innerHTML=knoepfe;$('dlg').showModal()}
@@ -372,7 +410,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.edit){const t=S.eig.find(t=>t.id==b.dataset.edit);neuLeer();neuId=t.id;for(const k of['titel','ag','adresse','ort','nummer','url'])$('nf').elements[k].value=t[k]??'';$('nf').elements.frist.value=ortFeld(t.frist);$('nt').textContent='Angaben bearbeiten';S.tab='neu';draw();scrollTo(0,0)}
  if(b.id=='nleer')neuLeer();
  if(b.dataset.info||b.id=='info'){const i=b.dataset.info??S.tid,x=alle().find(x=>x.t.id==i)??{t:cur(),m:VF.pruefe(cur(),S.reg),arten:VF.arten(cur()),w:wert(cur())};try{infoblatt(x)}catch(f){$('lmsg').textContent=$('msg').textContent='PDF konnte nicht erstellt werden: '+f.message}}
- if(b.dataset.pdf)angebot(b.dataset.pdf);
+ if(b.dataset.angebot)weiter(b.dataset.angebot);
  if('zu'in b.dataset)$('dlg').close();if('ja'in b.dataset)$('dlg').close('ja');
  if('sichern'in b.dataset&&laden&&blatt)try{await laden.save({filename:blatt.name,data:blatt.data});$('dlgm').textContent='PDF gespeichert.'}catch{$('dlgm').textContent='Das PDF wurde nicht gespeichert.'}
  if('frei'in b.dataset){$('dlg').close();S.free=true;try{pdf();$('lmsg').textContent=GETEILT?'Angebots-PDF erstellt.':'Angebots-PDF gespeichert. Du findest es im Download-Ordner.'}catch(x){$('lmsg').textContent='PDF konnte nicht erstellt werden: '+x.message}draw()}
@@ -382,14 +420,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.sel){S.sel=+b.dataset.sel;draw()}
  if(b.id=='add'){S.pos.push({oz:'Neu '+(S.pos.length+1),qty:'1',text:'Kunststofffenster, Breite 1000 mm, Höhe 1200 mm, Uw 0,95',o:{}});S.sel=S.pos.length-1;change()}
  if(b.id=='del'){S.pos.splice(S.sel,1);change()}
+ if(b.id=='kneu'){S.kat.push({id:neuId2(),name:'',typ:'fenster',mat:'kunststoff',preis:'',uw:'',glas:'ja'});change(true);$(`k_${S.kat.length-1}_name`).focus()}
+ if(b.dataset.kweg&&await frage(`„${S.kat[b.dataset.kweg].name||'Artikel ohne Namen'}“ aus den Firmendaten entfernen?`,'Entfernen')){S.kat.splice(b.dataset.kweg,1);change(true)}
+ if(b.id=='merk'){const p=S.pos[S.sel],k={id:neuId2(),name:p.text.slice(0,80),typ:'eigen',mat:'',preis:String(p.o.ep),uw:'',glas:'nein'};S.kat.push(k);p.o.kat=k.id;delete p.o.ep;change(true)}
  if(b.id=='free'){S.free=true;draw()}
  if(b.id=='csvout')$('csv').value=P.map(x=>x[0]+';'+S.p[x[0]]).join('\n');
  if(b.id=='csvin'){let n=0,bad=0;for(const l of $('csv').value.split('\n')){if(!l.trim())continue;const[k,v]=l.split(/[;\t]/).map(x=>x.trim());if(P.some(x=>x[0]==k)&&Number.isFinite(num(v))){S.p[k]=v;S.own[k]=true;n++}else bad++}$('csvmsg').textContent=`${n} Werte übernommen${bad?`, ${bad} Zeilen nicht erkannt`:''}.`;change(true)}
  if(b.id=='lvin'){const r=$('lv').value.split('\n').map(l=>l.split(/[;\t]/)).filter(l=>l.length>2).map(l=>({oz:l[0].trim(),qty:l[1].trim(),text:l.slice(2).join(';').trim(),o:{}}));$('lvmsg').textContent=r.length?`${r.length} Positionen eingelesen.`:'Keine Position erkannt. Bitte Nummer; Menge; Text verwenden.';if(r.length){S.pos=r;S.sel=0;change()}}
  if(b.id=='copy'){const t=S.pos.map(p=>{const c=calc(p);return[p.oz,TY[c.a.typ],p.qty+' '+c.unit,eur(c.ep),eur(c.gp)].join('\t')}).join('\n');try{await navigator.clipboard.writeText(t);$('msg').textContent='Kopiert, lässt sich in Excel einfügen.'}catch{$('msg').textContent='Kopieren wurde vom Browser blockiert.'}}
 });
-const start=d=>{let s=d?.pos?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.pos&&s.p){const f=fresh();S={...f,...s,such:'',p:{...f.p,...s.p}};if(s.pv!=PV){S.pv=PV;S.p={...f.p};for(const k in S.own)if(S.own[k])S.p[k]=s.p[k];S.free=false;for(const j of Object.values(S.jobs))j.free=false}}
- const ids=T.map(t=>t.id);NEU=new Set(S.gesehen?ids.filter(i=>!S.gesehen.includes(i)):[]);S.gesehen=ids;draw();quellen()};
+const start=d=>{let s=d?.pos?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.pos&&s.p){const f=fresh();S={...f,...s,such:'',p:{...f.p,...s.p}};if(!s.kat)S.art='alle';if(s.pv!=PV){S.pv=PV;S.p={...f.p};for(const k in S.own)if(S.own[k])S.p[k]=s.p[k];S.free=false;for(const j of Object.values(S.jobs))j.free=false}}
+ const ids=T.map(t=>t.id);NEU=new Set(S.gesehen?ids.filter(i=>!S.gesehen.includes(i)):[]);S.gesehen=ids;holeFirma();draw();quellen()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
