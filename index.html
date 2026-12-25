@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ausschreibungstool Fensterbau</title>
-<meta name="description" content="Prototyp eines Angebotstools für Fensterbauer bei öffentlichen Ausschreibungen. Man liest Positionen eines Leistungsverzeichnisses ein, prüft erkannte Maße und Merkmale, ändert die Preisbasis und gibt das Angebot frei. Helle Aluminium-Optik mit maßstäblichen Fensterzeichnungen. Alle Daten sind erfunden.">
+<meta name="claude:search" content="Ausschreibungstool für einen Fensterbaubetrieb. Eine Tabelle zeigt öffentliche Ausschreibungen für Fenster in Sachsen mit Abgabefrist, Umfang und grobem Auftragswert. Man lädt Unterlagen hoch, kalkuliert Positionen und erstellt ein Angebots-PDF. Helle Aluminium-Optik mit maßstäblichen Fensterzeichnungen. Preise sind erfunden.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1f2124);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#54585e,#a9adb4);--line:light-dark(#c9ccd1,#3a3d42);--hot:#ff4f00;--hott:light-dark(#b83600,#ff8a55);--glass:light-dark(#cfe3ea,#2d4650)}
@@ -32,7 +32,7 @@ nav button[aria-current=page]{background:var(--ink);color:var(--bg);border-color
 .det td{background:var(--bg)}.det p{white-space:pre-line}
 .drop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:2px dashed var(--line);border-radius:4px;padding:20px;background:var(--card);margin:0 0 14px}.drop.over{border-color:var(--hot)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px;margin:0 0 12px}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:24px;max-width:560px;width:calc(100% - 32px)}dialog::backdrop{background:#0008}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:24px;max-width:560px;width:calc(100% - 32px)}dialog:has(#dlgp){max-width:860px}#dlgp{max-height:62vh;overflow:auto;background:var(--bg);padding:10px;margin:0 0 12px}#dlgp canvas{display:block;width:100%;height:auto;margin:0 0 10px}dialog::backdrop{background:#0008}
 @media(max-width:900px){#tt,#tt tbody,#tt tr,#tt td{display:block}#tt thead{display:none}#tt tr{border-bottom:1px solid var(--line);padding:8px 0}#tt td{border:0;padding:5px 16px;text-align:left}#tt td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:14px}#tt td.n .mut{display:block}.act{width:100%}}
 a.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:4px;padding:8px 12px;color:inherit;text-decoration:none}
 .reg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 18px}.reg label{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:44px}.reg input{width:20px;min-height:20px;margin:0}
@@ -206,7 +206,7 @@ function drawList(){
  const q=S.such?.trim().toLowerCase(),A=alle(),hier=A.filter(x=>x.ort==S.ablage),inArt=(x,a)=>a=='alle'||x.arten.includes(a);
  const L=hier.filter(x=>inArt(x,S.art)&&(!q||[x.t.titel,x.t.ag,x.t.ort,x.t.ausfuehrung,x.t.text,x.t.nummer].join(' ').toLowerCase().includes(q)));
  const K={titel:(a,b)=>a.t.titel.localeCompare(b.t.titel,'de'),frist:(a,b)=>(a.t.frist?+new Date(a.t.frist):1e15)-(b.t.frist?+new Date(b.t.frist):1e15),wert:(a,b)=>(b.w.n??-1)-(a.w.n??-1)};L.sort(K[S.sort]??K.frist);
- $('fstand').innerHTML=(Q.beispiel?'<span class="open">Beispieldaten: Diese Ausschreibungen sind erfunden.</span>':`${(Q.gelesen??0).toLocaleString('de-DE')} Bekanntmachungen durchsucht, Stand ${dt(Q.stand)}.${Date.now()-new Date(Q.stand)>1728e5?` <span class="open">Die Liste ist älter als zwei Tage. ${window.SERVER?'Unter „Webseiten“ neu prüfen.':'Starte das Tool über die Start-Datei, dann wird sie aktualisiert.'}</span>`:''}${Q.luecken?` <span class="open">${Q.luecken} Abrufe sind fehlgeschlagen, es können Ausschreibungen fehlen.</span>`:''}`)+(voll?' <span class="open">Der Speicher des Browsers ist voll. Änderungen werden nicht gesichert.</span>':'');
+ $('fstand').innerHTML=(Q.beispiel?'<span class="open">Beispieldaten: Diese Ausschreibungen sind erfunden.</span>':`${(Q.gelesen??0).toLocaleString('de-DE')} Bekanntmachungen durchsucht, Stand ${dt(Q.stand)}.${Date.now()-new Date(Q.stand)>1728e5?` <span class="open">Die Liste ist älter als zwei Tage. ${GETEILT?'Diese Vorschau aktualisiert sich nicht selbst.':window.SERVER?'Unter „Webseiten“ neu prüfen.':'Starte das Tool über die Start-Datei, dann wird sie aktualisiert.'}</span>`:''}${Q.luecken?` <span class="open">${Q.luecken} Abrufe sind fehlgeschlagen, es können Ausschreibungen fehlen.</span>`:''}`)+(voll?' <span class="open">Der Speicher des Browsers ist voll. Änderungen werden nicht gesichert.</span>':'');
  $('ansicht').innerHTML=Object.entries(ABL).map(([k,l])=>`<button data-ablage="${k}" id="ab_${k}" aria-pressed="${S.ablage==k}">${l} ${A.filter(x=>x.ort==k).length}</button>`).join('');
  $('rmsg').textContent=['richt_fenster','richt_tuer','gewinn'].some(k=>!S.own[k])?'Richtpreise und Gewinnanteil sind noch erfunden. Trage unter „Preise und Firma“ eure Werte ein, dann stimmen die Summen.':'';
  $('arten').innerHTML=Object.entries(ART).filter(([k])=>k==S.art||k=='fenster'||k=='alle'||hier.some(x=>inArt(x,k))).map(([k,l])=>`<button data-art="${k}" id="ar_${k}" aria-pressed="${S.art==k}">${l} ${hier.filter(x=>inArt(x,k)).length}</button>`).join('');
@@ -221,13 +221,20 @@ const abw=p=>Object.entries(p.o).filter(([k,v])=>ON[k]&&v!==''&&String(v)!==Stri
 // Die PDF-Schrift kennt nur westeuropäische Zeichen
 const rein=s=>String(s).replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[−‐‑]/g,'-').replace(/\t/g,' ').replace(/[^\n\x20-\x7e\xa0-\xff€„“”‚‘’–—…•™Œœ]/g,'?');
 const sicher=(a,t,e='')=>`${a} ${t}`.replace(/[^\wäöüÄÖÜß -]/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+e+'.pdf';
+// Als geteilter Link auf claude.ai sind direkte Downloads gesperrt. Dort zeigt die Seite das PDF an und bietet Speichern nur, wenn es erlaubt ist.
+const GETEILT=!!window.claude?.use;let laden=null;if(GETEILT)window.claude.use('downloads').then(x=>{laden=x;const k=$('dlgs');if(x&&k)k.hidden=false}).catch(()=>{});
+let blatt=null;
+function ablegen(d,name){if(!GETEILT)return d.save(name);blatt={name,data:d.output('blob')};zeigePdf(d.output('arraybuffer'),name)}
+async function pdfBaustein(){if(!window.pdfjsLib){await skript('lib/pdf.min.js');await skript('lib/pdf.worker.min.js')}}
+async function zeigePdf(b,name){frag(name.replace(/\.pdf$/,''),'<div id="dlgp"><p>Vorschau wird erstellt …</p></div><p id="dlgm" class="mut" role="status"></p>',`<button class="go" id="dlgs" data-sichern${laden?'':' hidden'}>PDF speichern</button><button data-zu>Schließen</button>`);
+ try{await pdfBaustein();const p=await pdfjsLib.getDocument({data:new Uint8Array(b),isEvalSupported:false,useSystemFonts:true,verbosity:0}).promise,box=$('dlgp');box.textContent='';for(let i=1;i<=p.numPages;i++){const s=await p.getPage(i),v=s.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.setAttribute('role','img');c.setAttribute('aria-label',`Seite ${i} von ${p.numPages}`);box.append(c);await s.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}catch(x){$('dlgp').textContent='Die Vorschau konnte nicht erstellt werden: '+x.message}}
 function infoblatt(x){const{t,m,arten,w}=x,d=new jspdf.jsPDF(),L=20;let y=22;
  const z=(s,o={})=>{d.setFont('helvetica',o.b?'bold':'normal').setFontSize(o.z??10);for(const l of d.splitTextToSize(rein(s),170)){if(y>275){d.addPage();y=20}d.text(l,L,y);y+=o.h??4.8}};
  z('Infoblatt zur Ausschreibung, kein Angebot',{z:9});y+=3;z(t.titel,{b:1,z:15,h:7});y+=2;
  const W=w.n==null?'unbekannt, Leistungsverzeichnis fehlt':{calc:`${eur(w.n)} netto, berechnet${w.offen?`, ${w.offen} Positionen noch offen`:''}`,ag:`${eur(w.n)}, Schätzwert des Auftraggebers`,grob:`ca. ${eur0(w.n)} netto, grob aus Stückzahl mal Richtpreis${S.own.richt_fenster?'':' (Beispielwert)'}`}[w.art];
  d.autoTable({startY:y,margin:{left:L,right:20},theme:'plain',styles:{fontSize:10,cellPadding:1.8,lineColor:200,lineWidth:{bottom:.1}},columnStyles:{0:{cellWidth:42,fontStyle:'bold'}},body:[['Auftraggeber',t.ag],['Ort',t.ausfuehrung||t.ort||'nicht angegeben'],['Vergabenummer',t.nummer??'nicht angegeben'],['Art',arten.map(a=>VF.ARTEN[a]).join(', ')],['Verfahren',t.verfahren??'nicht angegeben'],['Abgabe',dt(t.frist)],['Umfang',w.umfang||'unbekannt'],['Auftragswert',W],['Bitte prüfen',m.offen.join(', ')||'keine Hinweise'],['Unterlagen',t.url??'kein Link vorhanden']].map(r=>r.map(rein))});
  y=d.lastAutoTable.finalY+9;if(t.text){z('Beschreibung aus der Bekanntmachung',{b:1,z:11,h:6});z(t.text)}
- d.save(sicher('Infoblatt',t.titel))}
+ ablegen(d,sicher('Infoblatt',t.titel))}
 function pdf(){
  const t=cur(),F=S.fi,C=S.pos.map(calc),d=new jspdf.jsPDF(),L=25,W=165;let y=20;
  const w=(s,o={})=>{d.setFont('helvetica',o.b?'bold':'normal').setFontSize(o.z??10.5);for(const l of d.splitTextToSize(rein(s),W)){if(y>270){d.addPage();y=25}d.text(l,L,y);y+=o.h??5.2}};
@@ -244,7 +251,7 @@ function pdf(){
  y+=6;w('Mit freundlichen Grüßen');y+=16;w(F.zeichner);w(F.name);if(F.ust){y+=4;w('USt-IdNr. / Steuernummer: '+F.ust,{z:9})}
  const n=d.getNumberOfPages(),e=entwurf();
  for(let i=1;i<=n;i++){d.setPage(i).setFont('helvetica','normal').setFontSize(8).setTextColor(90);d.text(`Seite ${i} von ${n}`,190,287,{align:'right'});if(e.length){d.setFont('helvetica','bold').setTextColor(184,54,0);d.text('ENTWURF, NICHT ABGEBEN: '+e.join(', '),L,10)}d.setTextColor(0)}
- d.save(sicher('Angebot',t.titel,e.length?' ENTWURF':''));S.fertig[t.id]=new Date().toISOString()}
+ ablegen(d,sicher('Angebot',t.titel,e.length?' ENTWURF':''));S.fertig[t.id]=new Date().toISOString()}
 function draw(){
  for(const e of document.querySelectorAll('[data-view]'))e.hidden=e.dataset.view!=S.tab;
  for(const e of document.querySelectorAll('[data-tab]')){e.toggleAttribute('aria-current',false);if(e.dataset.tab==S.tab)e.setAttribute('aria-current','page');if(['kalk','angebot'].includes(e.dataset.tab))e.disabled=!S.tid}
@@ -288,7 +295,7 @@ async function lies(name,b,tiefe=0){const end=name.split('.').pop().toLowerCase(
  const zip=()=>{let n=0;return fflate.unzipSync(b,{filter:f=>{n+=f.originalSize;if(n>3e8)throw new Error('Archiv ist entpackt zu groß');return true}})},str=u=>u?fflate.strFromU8(u):'';
  try{
   if(end=='zip'){if(tiefe>2)return A({hinweis:'zu tief verschachteltes Archiv'});const out=[];for(const[n,d]of Object.entries(zip()))if(!n.endsWith('/')&&!/(^|\/)(__MACOSX|\.)/.test(n))out.push(...await lies(n.split('/').pop(),d,tiefe+1));return out}
-  if(end=='pdf'){if(!window.pdfjsLib){await skript('lib/pdf.min.js');await skript('lib/pdf.worker.min.js')}const r=await LZ.pdf(pdfjsLib,b.slice());return A({...ausText(r.text),hinweis:r.text.trim().length<30?'enthält keinen lesbaren Text, vermutlich ein Scan':r.gekuerzt?'nur die ersten 300 Seiten gelesen':''})}
+  if(end=='pdf'){await pdfBaustein();const r=await LZ.pdf(pdfjsLib,b.slice());return A({...ausText(r.text),hinweis:r.text.trim().length<30?'enthält keinen lesbaren Text, vermutlich ein Scan':r.gekuerzt?'nur die ersten 300 Seiten gelesen':''})}
   if(/^x8\d$/.test(end)||end=='xml'){const s=await entschluessle(b);if(!/GAEB/.test(s.slice(0,2000)))return A({hinweis:'ist keine GAEB-Datei'});const g=LZ.gaeb(xmlVon(s));return A({...g,gaeb:true,hinweis:'GAEB gelesen, bitte Mengen mit dem Original vergleichen'})}
   if(/^[dp]8\d$/.test(end))return A({hinweis:'ist ein älteres GAEB-Format, das Tool liest bisher nur X81 und X83'});
   if(end=='docx'){const d=xmlVon(str(zip()['word/document.xml'])),W=(e,n)=>[...e.getElementsByTagNameNS('*',n)];return A(ausText(W(d,'p').map(p=>W(p,'t').map(t=>t.textContent).join('')).join('\n')))}
@@ -314,17 +321,18 @@ async function hochladen(files){if(!files.length)return;$('nmsg').textContent='D
  $('nmsg').textContent=r.msg+' Bitte die Angaben unten prüfen'+(f.frist?', besonders die Abgabefrist.':'. Eine Abgabefrist wurde nicht gefunden.')}
 async function ladeZu(id,files){if(!files.length)return;const m=S.tab=='kalk'?$('lvmsg'):$('lmsg');m.textContent='Dateien werden gelesen …';const r=await liesAlle(files);
  if(!r.lv){m.textContent=r.msg+' Du kannst die Positionen in der Kalkulation einfügen.';return}
- if(id!='cur')openJob(id);if(S.pos.length&&!confirm(`${pn(S.pos.length,'vorhandene Position','vorhandene Positionen')} durch ${r.lv.pos.length} neue ersetzen?`)){m.textContent='Nichts geändert.';return}
+ if(id!='cur')openJob(id);if(S.pos.length&&!await frage(`${pn(S.pos.length,'vorhandene Position','vorhandene Positionen')} durch ${r.lv.pos.length} neue ersetzen?`,'Ersetzen')){m.textContent='Nichts geändert.';return}
  S.pos=r.lv.pos;S.sel=0;$('lmsg').textContent='';change();$('lvmsg').textContent=r.msg;scrollTo(0,0)}
 document.addEventListener('change',async e=>{const i=e.target;if(i.type!='file')return;const f=[...i.files];i.value='';if(i.id=='nfile')await hochladen(f);else if(i.dataset.up)await ladeZu(i.dataset.up,f)});
 for(const n of['dragover','dragleave','drop'])$('drop').addEventListener(n,e=>{e.preventDefault();$('drop').classList.toggle('over',n=='dragover');if(n=='drop')hochladen([...e.dataTransfer.files])});
 // ---- Angebots-PDF mit Freigabe
 function frag(titel,html,knoepfe){$('dlgt').textContent=titel;$('dlgb').innerHTML=html;$('dlga').innerHTML=knoepfe;$('dlg').showModal()}
+const frage=(t,ja)=>new Promise(f=>{frag('Bitte bestätigen',`<p>${esc(t)}</p>`,`<button class="go" data-ja>${ja}</button><button data-zu>Abbrechen</button>`);const d=$('dlg');d.returnValue='';d.addEventListener('close',()=>f(d.returnValue=='ja'),{once:true})});
 const fehlt=()=>FI.filter(x=>x[0]!='ust'&&!S.fi[x[0]]?.trim()).map(x=>x[1]);
 function angebot(id){const tab=S.tab;openJob(id);S.tab=tab;draw();const C=S.pos.map(calc),net=C.reduce((s,c)=>s+c.gp,0),m=fehlt(),a=S.pos.filter(abw),e=entwurf();
  if(!C.length||C.some(c=>c.bad.length))return;
  if(m.length)return frag('Firmendaten fehlen',`<p>Für das Angebot fehlen noch: ${m.map(esc).join(', ')}.</p>`,'<button class="go" data-tab="basis">Jetzt eintragen</button><button data-zu>Abbrechen</button>');
- frag('Angebot freigeben?',`<p><b>${esc(cur().titel)}</b><br>${pn(C.length,'Position','Positionen')}, ${eur(net)} netto, ${eur(net+Math.round(net*19)/100)} brutto.</p>${a.length?`<div class="warn"><b>Abweichungen vom Leistungsverzeichnis</b><br>${a.map(p=>esc(p.oz+': '+abw(p))).join('<br>')}</div>`:''}${e.length?`<p class="open">Das PDF wird als Entwurf gekennzeichnet: ${e.join(', ')}.</p>`:''}<p class="mut">Das PDF landet in deinem Download-Ordner. Es wird nichts verschickt.</p>`,'<button class="go" data-frei>Freigeben und PDF speichern</button><button data-zu>Abbrechen</button>')}
+ frag('Angebot freigeben?',`<p><b>${esc(cur().titel)}</b><br>${pn(C.length,'Position','Positionen')}, ${eur(net)} netto, ${eur(net+Math.round(net*19)/100)} brutto.</p>${a.length?`<div class="warn"><b>Abweichungen vom Leistungsverzeichnis</b><br>${a.map(p=>esc(p.oz+': '+abw(p))).join('<br>')}</div>`:''}${e.length?`<p class="open">Das PDF wird als Entwurf gekennzeichnet: ${e.join(', ')}.</p>`:''}<p class="mut">${GETEILT?'':'Das PDF landet in deinem Download-Ordner. '}Es wird nichts verschickt.</p>`,'<button class="go" data-frei>Freigeben und PDF erstellen</button><button data-zu>Abbrechen</button>')}
 // ---- Webseiten
 const api=async(w,d)=>{const r=await fetch('/api/'+w,d?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}:{}),j=await r.json();if(!r.ok)throw new Error(j.fehler);return j};
 let lief=false;
@@ -334,7 +342,7 @@ function drawQuellen(s){$('qjetzt').disabled=s.laeuft;$('qjetzt').textContent=s.
 async function quellen(){if(!window.SERVER)return;try{const s=await api('status');drawQuellen(s);
  if(lief&&!s.laeuft){lief=false;if(!$('dlg').open&&['finden','quellen'].includes(S.tab)){location.reload();return}}
  lief=s.laeuft;setTimeout(quellen,s.laeuft?2000:60000)}catch{$('qmsg').textContent='Der Starter läuft nicht mehr. Bitte die Start-Datei erneut öffnen.';setTimeout(quellen,15000)}}
-if(!window.SERVER){$('qf').hidden=true;$('qhin').innerHTML='<p class="warn">Zum Prüfen von Webseiten muss das Tool über die Datei „Start Mac“ oder „Start Windows“ geöffnet werden. So wie jetzt kann es nur die Liste zeigen und kalkulieren.</p>'}else $('qhin').innerHTML='<p class="mut">Geprüft wird beim Start und alle 6 Stunden, solange das Tool läuft. Seiten mit Anmeldung oder mit Sperre für Programme kann es nicht lesen.</p>';
+if(!window.SERVER){$('qf').hidden=true;$('qhin').innerHTML=GETEILT?'<p class="warn">Das ist die geteilte Vorschau. Webseiten hinzufügen und regelmäßig prüfen geht nur in der Version, die auf dem eigenen Rechner läuft.</p>':'<p class="warn">Zum Prüfen von Webseiten muss das Tool über die Datei „Start Mac“ oder „Start Windows“ geöffnet werden. So wie jetzt kann es nur die Liste zeigen und kalkulieren.</p>'}else $('qhin').innerHTML='<p class="mut">Geprüft wird beim Start und alle 6 Stunden, solange das Tool läuft. Seiten mit Anmeldung oder mit Sperre für Programme kann es nicht lesen.</p>';
 $('qf').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{drawQuellen(await api('quelle',d));e.target.reset();$('qmsg').textContent='Hinzugefügt. Die Seite wird jetzt geprüft.';lief=true;setTimeout(quellen,1000)}catch(x){$('qmsg').textContent=x.message}});
 $('nf').addEventListener('submit',e=>{e.preventDefault();const alt=S.eig.find(x=>x.id==neuId),t={...(alt??{id:'eigen-'+Date.now(),eigen:true,cpv:[],nuts:[]})};if(neuText)t.text=neuText.slice(0,4000);for(const[k,v]of new FormData(e.target)){if(v.trim())t[k]=k=='frist'?vonFeld(v):v.trim();else delete t[k]}
  if(alt)S.eig[S.eig.indexOf(alt)]=t;else S.eig.unshift(t);if(neuLv){const j={pos:neuLv,sel:0,free:false,t};if(S.tid==t.id){S.pos=neuLv;S.sel=0}S.jobs[t.id]=j}else if(S.jobs[t.id]){S.jobs[t.id].t=t;S.jobs[t.id].free=false}if(S.tid==t.id){S.job=t;S.free=false}
@@ -345,15 +353,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.no){const i=b.dataset.no;S.nein[i]?delete S.nein[i]:S.nein[i]=true;draw()}
  for(const[k,n]of[['ablage','ablage'],['art','art'],['sort','sort']])if(b.dataset[k]){S[n]=b.dataset[k];draw()}
  if(b.dataset.auf){S.auf=S.auf==b.dataset.auf?null:b.dataset.auf;draw()}
- if(b.dataset.weg&&confirm('Diese Ausschreibung und ihre Kalkulation endgültig löschen?')){const i=b.dataset.weg;S.eig=S.eig.filter(t=>t.id!=i);if(S.tid==i){S.tid=null;S.job=null;S.pos=[];S.free=false}for(const o of[S.jobs,S.nein,S.fertig])delete o[i];draw()}
+ if(b.dataset.weg&&await frage('Diese Ausschreibung und ihre Kalkulation endgültig löschen?','Endgültig löschen')){const i=b.dataset.weg;S.eig=S.eig.filter(t=>t.id!=i);if(S.tid==i){S.tid=null;S.job=null;S.pos=[];S.free=false}for(const o of[S.jobs,S.nein,S.fertig])delete o[i];draw()}
  if(b.dataset.edit){const t=S.eig.find(t=>t.id==b.dataset.edit);neuLeer();neuId=t.id;for(const k of['titel','ag','adresse','ort','nummer','url'])$('nf').elements[k].value=t[k]??'';$('nf').elements.frist.value=ortFeld(t.frist);$('nt').textContent='Angaben bearbeiten';S.tab='neu';draw();scrollTo(0,0)}
  if(b.id=='nleer')neuLeer();
  if(b.dataset.info||b.id=='info'){const i=b.dataset.info??S.tid,x=alle().find(x=>x.t.id==i)??{t:cur(),m:VF.pruefe(cur(),S.reg),arten:VF.arten(cur()),w:wert(cur())};try{infoblatt(x)}catch(f){$('lmsg').textContent=$('msg').textContent='PDF konnte nicht erstellt werden: '+f.message}}
  if(b.dataset.pdf)angebot(b.dataset.pdf);
- if('zu'in b.dataset)$('dlg').close();
- if('frei'in b.dataset){$('dlg').close();S.free=true;try{pdf();$('lmsg').textContent='Angebots-PDF gespeichert. Du findest es im Download-Ordner.'}catch(x){$('lmsg').textContent='PDF konnte nicht erstellt werden: '+x.message}draw()}
+ if('zu'in b.dataset)$('dlg').close();if('ja'in b.dataset)$('dlg').close('ja');
+ if('sichern'in b.dataset&&laden&&blatt)try{await laden.save({filename:blatt.name,data:blatt.data});$('dlgm').textContent='PDF gespeichert.'}catch{$('dlgm').textContent='Das PDF wurde nicht gespeichert.'}
+ if('frei'in b.dataset){$('dlg').close();S.free=true;try{pdf();$('lmsg').textContent=GETEILT?'Angebots-PDF erstellt.':'Angebots-PDF gespeichert. Du findest es im Download-Ordner.'}catch(x){$('lmsg').textContent='PDF konnte nicht erstellt werden: '+x.message}draw()}
  if(b.id=='qjetzt')try{drawQuellen(await api('pruefen',{}));lief=true;setTimeout(quellen,1000)}catch(x){$('qmsg').textContent=x.message}
- if(b.dataset.qweg&&confirm('Diese Webseite nicht mehr prüfen? Ihre Funde verschwinden aus der Liste.'))try{drawQuellen(await api('quelle-weg',{id:b.dataset.qweg}));lief=true;setTimeout(quellen,300)}catch(x){$('qmsg').textContent=x.message}
+ if(b.dataset.qweg&&await frage('Diese Webseite nicht mehr prüfen? Ihre Funde verschwinden aus der Liste.','Entfernen'))try{drawQuellen(await api('quelle-weg',{id:b.dataset.qweg}));lief=true;setTimeout(quellen,300)}catch(x){$('qmsg').textContent=x.message}
  if(b.id=='pdf'){try{pdf();$('msg').textContent='PDF erstellt.';draw()}catch(x){$('msg').textContent='PDF konnte nicht erstellt werden: '+x.message}}
  if(b.dataset.sel){S.sel=+b.dataset.sel;draw()}
  if(b.id=='add'){S.pos.push({oz:'Neu '+(S.pos.length+1),qty:'1',text:'Kunststofffenster, Breite 1000 mm, Höhe 1200 mm, Uw 0,95',o:{}});S.sel=S.pos.length-1;change()}

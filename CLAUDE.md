@@ -11,6 +11,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `index.html`: die komplette App, ohne Build-Schritt. Lässt sich auch direkt öffnen, dann ohne Webseiten-Prüfung.
 - `filter.js`: Regeln, welche Bekanntmachung passt (Region, CPV-Nummern, Wörter). Gilt für App und Abrufskript.
 - `werkzeuge/ausschreibungen-holen.mjs`: holt echte Bekanntmachungen und überschreibt `daten/ausschreibungen.js`. Aufruf: `node werkzeuge/ausschreibungen-holen.mjs 45` (in der Cloud-Umgebung mit `NODE_USE_ENV_PROXY=1` davor).
+- Geteilte Vorschau auf claude.ai: https://claude.ai/artifact/2byrm23M5jagtx5MMVxa5P. Enthält `index.html`, `filter.js`, `lesen.js`, `lib/` und einen festen Datenstand. `GETEILT` in `index.html` schaltet dort auf PDF-Vorschau statt Download um. Keine Firmendaten hineinschreiben.
 - `lib/`: fremde Bausteine, siehe `lib/LIZENZEN.md`.
 - `daten/preisbasis.csv` und `daten/beispiel-lv.csv`: Einfügevorlagen für die Textfelder, werden nicht automatisch gelesen.
 - Echt sind nur die Ausschreibungen. Preise, Zeiten und der Beispielauftrag sind erfunden.
