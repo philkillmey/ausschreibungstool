@@ -8,24 +8,27 @@ globalThis.Formblatt = (() => {
     if (leer.length) return { fehler: ['Bei den Angaben für Formblatt 221 fehlt ein Wert.'] };
     const zeilen = pos.map(p => {
       const loehne = p.fertig ? 0 : c2(p.lohn + p.zl), stoffe = p.fertig ? 0 : c2(p.ep - loehne);
-      return { oz: p.oz, text: p.text, qty: p.qty, unit: p.unit, std: p.fertig ? null : p.min / 60, loehne, stoffe, sonst: p.fertig ? p.ep : 0, ep: p.ep };
+      return { oz: p.oz, text: p.text, qty: p.qty, unit: p.unit, std: p.fertig ? null : p.min / 60, loehne, stoffe, sonst: p.fertig ? p.ep : 0, nu: !!p.nu, ep: p.ep };
     });
     const summe = f => c2(zeilen.reduce((s, z) => s + c2(f(z) * z.qty), 0));
     const lgk = w.lohn * w.lgk / 100, lnk = w.lohn * w.lnk / 100, kl = w.lohn + lgk + lnk, vl = w.lohn * (1 + w.z_lohn / 100), zKl = (vl / kl - 1) * 100;
     const fest = w.bgk + w.wb + w.wl + w.g, agkL = zKl - fest, agkS = w.z_material - fest;
     if (agkL < 0) fehler.push(`Der Zuschlag auf Lohn von ${de(w.z_lohn, 1)} % reicht nicht für lohngebundene Kosten, Baustelle, Wagnis und Gewinn. Es fehlen ${de(-agkL, 1)} Prozentpunkte.`);
     if (agkS < 0) fehler.push(`Der Zuschlag auf Material von ${de(w.z_material, 1)} % reicht nicht für Baustelle, Wagnis und Gewinn. Es fehlen ${de(-agkS, 1)} Prozentpunkte.`);
-    const netto = summe(z => z.ep), sonst = summe(z => z.sonst), std = zeilen.reduce((s, z) => s + (z.std ?? 0) * z.qty, 0);
-    const stoffe = summe(z => z.stoffe), loehne = c2(netto - sonst - stoffe);
-    return { fehler, zeilen, ml: w.lohn, lgk, lnk, kl, vl, zKl, agkL, agkS, w, std, loehne, stoffe, stoffeHk: c2(stoffe / (1 + w.z_material / 100)), sonst, netto, ohneStd: zeilen.filter(z => z.std == null).map(z => z.oz) };
+    // Leistungen von Partnern (Nachunternehmer) stehen im Formblatt 221 in einer eigenen Zeile
+    const netto = summe(z => z.ep), nu = summe(z => z.nu ? z.sonst : 0), zN = w.z_partner ?? 0, agkN = zN - fest, sonst = c2(summe(z => z.sonst) - nu), std = zeilen.reduce((s, z) => s + (z.std ?? 0) * z.qty, 0);
+    const stoffe = summe(z => z.stoffe), loehne = c2(netto - sonst - nu - stoffe);
+    if (nu && agkN < 0) fehler.push(`Der Zuschlag auf Partnerleistungen von ${de(zN, 1)} % reicht nicht für Baustelle, Wagnis und Gewinn. Es fehlen ${de(-agkN, 1)} Prozentpunkte.`);
+    return { fehler, zeilen, ml: w.lohn, lgk, lnk, kl, vl, zKl, agkL, agkS, w, std, loehne, stoffe, stoffeHk: c2(stoffe / (1 + w.z_material / 100)), sonst, nu, zN, agkN, nuHk: c2(nu / (1 + zN / 100)), netto, ohneStd: zeilen.filter(z => z.std == null).map(z => z.oz) };
   }
   // Feldnamen des amtlichen Formblatts 221 (VHB-Bund, Ausgabe 2017)
   function felder221(r, firma, datum) {
     const w = r.w, F = { BIETER_BEZEICHNUNG: firma, BIETER_DATUM: datum, BIETER_MITTELLOHN: de(r.ml), BIETER_LOHNZUSATZKOSTEN_ZUSCHLAG_PROZENT: de(w.lgk), BIETER_LOHNZUSATZKOSTEN: de(r.lgk), BIETER_LOHNNEBENKOSTEN_ZUSCHLAG_PROZENT: de(w.lnk), BIETER_LOHNNEBENKOSTEN: de(r.lnk), BIETER_KALKULATIONSLOHN: de(r.kl), BIETER_ZUSCHLAG_AUF_KALKULATIONSLOHN_ZUSCHLAG_PROZENT: de(r.zKl), BIETER_ZUSCHLAG_AUF_KALKULATIONSLOHN: de(r.vl - r.kl), BIETER_VERRECHNUNGSLOHN: de(r.vl) };
-    for (const [k, agk, ges] of [['LOHN', r.agkL, r.zKl], ['STOFFKOSTEN', r.agkS, w.z_material]])
+    for (const [k, agk, ges] of [['LOHN', r.agkL, r.zKl], ['STOFFKOSTEN', r.agkS, w.z_material], ...r.nu ? [['NACHUNTERNEHMER_LEISTUNGEN', r.agkN, r.zN]] : []])
       Object.assign(F, { ['BIETER_BAUSTELLENGEMEINKOSTEN_' + k]: de(w.bgk), ['BIETER_ALLGEMEINE_GESCHAEFTSKOSTEN_' + k]: de(agk), ['BIETER_GEWINN_' + k]: de(w.g), ['BIETER_WAGNIS_BETRIEB_' + k]: de(w.wb), ['BIETER_WAGNIS_LEISTUNG_' + k]: de(w.wl), ['BIETER_GESAMTZUSCHLAEGE_' + k]: de(ges) });
     Object.assign(F, { 'BIETER_EIGENE _LOHNKOSTEN_VERRECHNUNGSLOHN': de(r.vl), 'BIETER_EIGENE _LOHNKOSTEN_GESAMTSTUNDEN': de(r.std), BIETER_EIGENE_LOHNKOSTEN: de(r.loehne), BIETER_STOFFKOSTEN_UNMITTELBARE_HK: de(r.stoffeHk), BIETER_STOFFKOSTEN_GESAMTZUSCHLAEGE_PROZENT: de(w.z_material), BIETER_STOFFKOSTEN_ANGEBOTSSUMME: de(r.stoffe), BIETER_ANGEBOTSSUMME_OHNE_UST: de(r.netto) });
     if (r.sonst) Object.assign(F, { BIETER_SONSTIGE_KOSTEN_UNMITTELBARE_HK: de(r.sonst), BIETER_SONSTIGE_KOSTEN_GESAMTZUSCHLAEGE_PROZENT: de(0), BIETER_SONSTIGE_KOSTEN_ANGEBOTSSUMME: de(r.sonst), BIETER_GESAMTZUSCHLAEGE_SONSTIGE_KOSTEN: de(0) });
+    if (r.nu) Object.assign(F, { BIETER_NACHUNTERNEHMERLEISTUNGEN_UNMITTELBARE_HK: de(r.nuHk), BIETER_NACHUNTERNEHMERLEISTUNGEN_GESAMTZUSCHLAEGE_PROZENT: de(r.zN), BIETER_NACHUNTERNEHMERLEISTUNGEN_ANGEBOTSSUMME: de(r.nu) });
     F.BIETER_EVTL_ERLAEUTERUNGEN = 'Einheitspreise sind je Einheit auf Cent gerundet, daraus entstehen kleine Rundungsdifferenzen.' + (r.sonst ? ' Sonstige Kosten: Leistungen zum Festpreis ohne weiteren Zuschlag.' : '');
     return F;
   }

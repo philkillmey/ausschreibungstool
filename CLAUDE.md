@@ -17,6 +17,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `preise.js`: Preisvorschläge für Positionen ohne Preis. Reihenfolge: eigener Artikel, eingelesene Preisdatenbank (`S.db`), eingebaute Marktwerte mit Quelle. Gilt erst nach Klick (`p.o.kat`, `p.o.ep` mit `p.o.qu`, `p.o.db`). sirAdos und BKI sind kostenpflichtig, nichts daraus fest einbauen.
 - Lücken in Positionen (`luecken()`, `ausFirma()`, `vergleich()`): Knöpfe „Aus Firmendaten eintragen“ und „Vergleichswerte anzeigen“, je Position und für alle. Fehlt etwas in den Firmendaten, steht das dort als Fehlermeldung. Artikel haben dafür ein Standardmaß (`mass`). Vergleichswerte mit Quelle stehen in `Preise.ANGABEN` und `Preise.DB`, werden nur auf Klick gesetzt, in `p.vgl` gemerkt, in Freigabe und PDF genannt und halten das PDF im Entwurf. Menge und Feuerschutzklasse bekommen nie einen Vergleichswert.
 - „Alles zurücksetzen“ (unten in den Firmendaten): löscht alle eigenen Eingaben, auch in `firma.json`, und lädt die Testdaten. Webseiten und geladene Unterlagen bleiben. Rückgängig geht bis zum Neuladen. Neue Eingabebereiche in `fresh()` aufnehmen, sonst bleiben sie stehen.
+- Herkunft einer Leistung: Voreinstellung je Leistung in den Firmendaten (`S.her`: selbst, zukauf, partner, nein), je Position änderbar (`p.o.her`, `p.o.von`). Partner: Komplettpreis `p.o.pp` plus `z_partner`, ohne eigenen Lohn. „nein“ hält die Position offen, bis ein Mensch entscheidet. Bestehen alle erkannten Positionen aus „nein“, rutscht die Ausschreibung in die letzte Gruppe, sie verschwindet nie. Wer Partner ist, steht nur in Tool und Freigabe, nicht im Angebots-PDF.
 - `formblatt.js`: Formblätter 221 und 223. Füllt die Originale aus den Unterlagen (221 PDF, 223 RTF), sonst entsteht in der App ein Blatt zum Übertragen. Die Allgemeinen Geschäftskosten ergeben sich als Rest aus den Zuschlägen, die Summen müssen auf den Cent zum Angebot passen.
 - Lieferantenanfrage (`anfrage()`): erstellt Liste (CSV, PDF) und E-Mail-Entwurf, verschickt nie selbst. Antworten werden über die Positionsnummer eingelesen (`p.o.lp`, ersetzt den Materialpreis).
 - Testdaten (`testAn()`): erfundene Artikel, Firma und Lieferant mit „Test:“, beim ersten Start ohne eigene Daten aktiv. Das PDF bleibt damit ein Entwurf.
@@ -44,7 +45,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 
 ## Rechenweg
 Einheitspreis = Material + Lohn + Material × Zuschlag Material + Lohn × Zuschlag Lohn, auf Cent gerundet.
-Lohn = Minuten / 60 × Mittellohn. Gesamtpreis = Einheitspreis × Menge. Danach 19 % MwSt.
+Lohn = Minuten / 60 × Mittellohn. Partnerleistung: Einheitspreis = Partnerpreis + Zuschlag Partnerleistung. Gesamtpreis = Einheitspreis × Menge. Danach 19 % MwSt.
 Prüfwert mit den Startwerten, ohne Testdaten (mit Testdaten 69.409,50 € bei 1 offenen Position): 62.938,66 € netto bei 2 offenen Positionen (01.0030 ohne Material, 01.0040 mit zu niedrigem Uw). Position 01.0010: 940,46 € Einheitspreis.
 
 ## Regeln, die bleiben müssen

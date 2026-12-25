@@ -132,3 +132,12 @@ test('Brandschutz: F30-Fenster und Holztür mit Stahlzarge bekommen nie den Prei
   assert.equal(v('Holztür T90 mit Stahlzarge'), undefined); assert.equal(v('Türblatt kürzen'), undefined);
   assert.equal(globalThis.Preise.ANGABEN.brandtuer.kl, undefined);
 });
+test('Formblatt 221: Partnerleistungen stehen getrennt, Summe bleibt gleich', () => {
+  const F = globalThis.Formblatt, w = { lohn: 18.5, z_lohn: 235, z_material: 22, z_partner: 15, lgk: 80, lnk: 5, bgk: 6, wb: 1, wl: 1, g: 5 };
+  const P = [{ oz: '1', text: 'x', qty: 2, unit: 'Stk', ep: 4600, fertig: true, nu: true }, { oz: '2', text: 'y', qty: 1, unit: 'psch', ep: 300, fertig: true }];
+  const r = F.rechne(P, w), f = F.felder221(r, 'x', 'y');
+  assert.deepEqual([r.nu, r.nuHk, r.sonst, r.netto, r.fehler.length], [9200, 8000, 300, 9500, 0]);
+  assert.equal(f.BIETER_NACHUNTERNEHMERLEISTUNGEN_ANGEBOTSSUMME, '9.200,00'); assert.equal(f.BIETER_SONSTIGE_KOSTEN_ANGEBOTSSUMME, '300,00');
+  assert.equal(F.rechne(P, { ...w, z_partner: 5 }).fehler.length, 1);
+  assert.equal(F.rechne(P.slice(1), { ...w, z_partner: 5 }).fehler.length, 0);
+});
