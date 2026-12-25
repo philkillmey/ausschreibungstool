@@ -45,8 +45,8 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid va
 <details><summary>Region festlegen</summary><div class="reg" id="reg"></div></details>
 <p id="lmsg" role="status" class="open"></p>
 <div id="tl"></div>
-<p id="rmsg" class="open"></p><p class="mut">„Grob“ heißt: Stückzahl aus der Bekanntmachung mal Richtpreis aus „Preise und Firma“. Das ist nur eine Orientierung. Ins Angebot kommen ausschließlich berechnete Preise.</p>
-<button data-job="bsp-1">Erfundenen Beispielauftrag öffnen</button>
+<h3 style="margin-top:24px">Wie kommen Auftragswert und Gewinn zustande?</h3><p id="rmsg"></p>
+<button data-job="bsp-1">Mit erfundenem Auftrag üben</button>
 </div></section>
 <section class="band" data-view="neu" hidden><div class="in">
 <h1 id="nt">Ausschreibung hochladen</h1><p>Lade die Unterlagen einer Ausschreibung hoch. Das Tool liest Titel, Frist und Positionen heraus. Du prüfst die Angaben und übernimmst sie in die Liste.</p>
@@ -223,7 +223,7 @@ function drawList(){
  const K={titel:(a,b)=>a.t.titel.localeCompare(b.t.titel,'de'),frist:(a,b)=>(a.t.frist?+new Date(a.t.frist):1e15)-(b.t.frist?+new Date(b.t.frist):1e15),wert:(a,b)=>(b.w.n??-1)-(a.w.n??-1)};L.sort(K[S.sort]??K.frist);
  $('fstand').innerHTML=(Q.beispiel?'<span class="open">Beispieldaten: Diese Ausschreibungen sind erfunden.</span>':`${(Q.gelesen??0).toLocaleString('de-DE')} Bekanntmachungen durchsucht, Stand ${dt(Q.stand)}.${Date.now()-new Date(Q.stand)>1728e5?` <span class="open">Die Liste ist älter als zwei Tage. ${GETEILT?'Diese Vorschau aktualisiert sich nicht selbst.':window.SERVER?'Unter „Webseiten“ neu prüfen.':'Starte das Tool über die Start-Datei, dann wird sie aktualisiert.'}</span>`:''}${Q.luecken?` <span class="open">${Q.luecken} Abrufe sind fehlgeschlagen, es können Ausschreibungen fehlen.</span>`:''}`)+(voll?' <span class="open">Der Speicher des Browsers ist voll. Änderungen werden nicht gesichert.</span>':'');
  $('ansicht').innerHTML=Object.entries(ABL).map(([k,l])=>`<button data-ablage="${k}" id="ab_${k}" aria-pressed="${S.ablage==k}">${l} ${A.filter(x=>x.ort==k).length}</button>`).join('');
- $('rmsg').textContent=['richt_fenster','richt_tuer','gewinn'].some(k=>!S.own[k])?'Richtpreise und Gewinnanteil sind grobe Marktwerte und Annahmen, keine Werte eures Betriebs. Trage unter „Preise und Firma“ eure Zahlen ein.':'';
+ $('rmsg').textContent=`Steht „grob“ dabei, ist es nur eine Schätzung: Anzahl der Fenster mal ${S.p.richt_fenster} €, Außentüren mal ${S.p.richt_tuer} €. Als möglicher Gewinn gelten ${S.p.gewinn} % davon. ${['richt_fenster','richt_tuer','gewinn'].some(k=>!S.own[k])?'Diese Zahlen sind Durchschnittswerte und Annahmen, nicht die eures Betriebs. Ändern kannst du sie unter „Preise und Firma“.':'Das sind eure eigenen Zahlen aus „Preise und Firma“.'} Der genaue Preis entsteht erst, wenn du die Unterlagen hochlädst.`;
  $('arten').innerHTML=Object.entries(ART).filter(([k])=>k==S.art||k=='fenster'||k=='alle'||hier.some(x=>inArt(x,k))).map(([k,l])=>`<button data-art="${k}" id="ar_${k}" aria-pressed="${S.art==k}">${l} ${hier.filter(x=>inArt(x,k)).length}</button>`).join('');
  const th=(k,l,c='')=>`<th class="${c}"><button data-sort="${k}" id="so_${k}"${S.sort==k?` aria-sort="${k=='wert'?'descending':'ascending'}"`:''}>${l}${S.sort==k?(k=='wert'?' ↓':' ↑'):''}</button></th>`;
  $('tl').innerHTML=L.length?`<table id="tt"><thead><tr>${th('titel','Ausschreibung')}<th>Art</th>${th('frist','Abgabe')}<th>Umfang</th>${th('wert','Auftragswert netto','n')}<th class="n">Möglicher Gewinn</th><th>Nächster Schritt</th></tr></thead><tbody>${L.map(zeile).join('')}</tbody></table>`:`<p class="box">${{offen:q||S.art!='alle'?'Mit diesem Filter ist nichts offen.':'Alles durchgesehen. Neue Ausschreibungen erscheinen nach der nächsten Prüfung.',fertig:'Noch kein Angebots-PDF erstellt.',papier:'Der Papierkorb ist leer.',aus:'Nichts aussortiert.'}[S.ablage]}</p>`;
