@@ -142,7 +142,7 @@ function pic(c){const a=c.a,W=110,H=130,s=100/2300;let w=(num(a.b)||1200)*s,h=(n
  else{const n=a.fl,fw=w/n;g=R(x,y,w,h,'var(--card)');for(let i=0;i<n;i++)g+=R(x+i*fw+4,y+4,fw-8,h-8,'var(--glass)')+(a.typ=='demontage'?'':`<path d="M${x+i*fw+4} ${y+4}L${x+(i+1)*fw-4} ${y+h/2}L${x+i*fw+4} ${y+h-4}" fill="none" stroke="var(--mut)" stroke-width=".8"/>`);if(a.typ=='demontage')g+=`<path d="M${x-4} ${y-4}L${x+w+4} ${y+h+4}M${x+w+4} ${y-4}L${x-4} ${y+h+4}" stroke="var(--hot)" stroke-width="3"/>`}
  return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`}
 function hl(t){const r=[];for(const k in RX){const m=RX[k].exec(t);if(m)r.push([m.index,m.index+m[0].length])}r.sort((a,b)=>a[0]-b[0]);let o='',i=0;for(const[s,e]of r){if(s<i)continue;o+=esc(t.slice(i,s))+'<mark>'+esc(t.slice(s,e))+'</mark>';i=e}return o+esc(t.slice(i))}
-const dt=d=>d?new Date(d).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'nicht angegeben';
+const dt=d=>d?new Date(d).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}):'nicht angegeben';
 const link=u=>/^https?:\/\//.test(u??'')?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Unterlagen auf der Vergabeplattform</a>`:'';
 // Titel und Auftraggeber werden mitgespeichert, damit ein begonnener Auftrag auch nach dem nächsten Abruf erhalten bleibt
 const BSP={id:'bsp-1',titel:'Fenstertausch Grundschule Musterstadt',ag:'Stadt Musterstadt (erfunden)',ort:'Chemnitz',nuts:['DED41'],cpv:['45421132'],verfahren:'Öffentliche Ausschreibung',lv:'beispiel'};
