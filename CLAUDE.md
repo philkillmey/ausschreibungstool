@@ -14,7 +14,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - Geteilte Vorschau auf claude.ai: https://claude.ai/artifact/2byrm23M5jagtx5MMVxa5P. Enthält `index.html`, `filter.js`, `lesen.js`, `lib/` und einen festen Datenstand. `GETEILT` in `index.html` schaltet dort auf PDF-Vorschau statt Download um. Keine Firmendaten hineinschreiben.
 - `lib/`: fremde Bausteine, siehe `lib/LIZENZEN.md`.
 - `daten/preisbasis.csv` und `daten/beispiel-lv.csv`: Einfügevorlagen für die Textfelder, werden nicht automatisch gelesen.
-- Echt sind nur die Ausschreibungen. Preise, Zeiten und der Beispielauftrag sind erfunden.
+- Echt sind nur die Ausschreibungen. Der Beispielauftrag ist erfunden. Startpreise sind am 25.12.2026 recherchierte Marktwerte aus Suchauszügen, `ANNAHME` listet Werte ohne Quelle. Herleitung und Gegenprobe stehen in der App unter „Preise und Firma“. Bei neuen Startwerten `PV` hochzählen: Firmenwerte bleiben, Freigaben fallen weg.
 
 ## Datenquelle
 - API `https://oeffentlichevergabe.de/api/`: Tagespakete `notice-exports?pubDay=JJJJ-MM-TT&format=ocds.zip`, Einzelabruf `notices/{id}?format=eforms`. Ohne Anmeldung.
@@ -33,7 +33,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 ## Rechenweg
 Einheitspreis = Material + Lohn + Material × Zuschlag Material + Lohn × Zuschlag Lohn, auf Cent gerundet.
 Lohn = Minuten / 60 × Mittellohn. Gesamtpreis = Einheitspreis × Menge. Danach 19 % MwSt.
-Prüfwert mit den Startwerten: 55.752,76 € netto bei 2 offenen Positionen (01.0030 ohne Material, 01.0040 mit zu niedrigem Uw). Position 01.0010: 1.064,81 € Einheitspreis.
+Prüfwert mit den Startwerten: 62.938,66 € netto bei 2 offenen Positionen (01.0030 ohne Material, 01.0040 mit zu niedrigem Uw). Position 01.0010: 940,46 € Einheitspreis.
 
 ## Regeln, die bleiben müssen
 - Preise entstehen nur aus festen Formeln, nie aus einer KI-Schätzung. KI darf Texte lesen und zuordnen.
