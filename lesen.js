@@ -140,11 +140,14 @@ globalThis.Lesen = (() => {
     if (alt && !(/^\W*[\wäöüß-]*(?:fenster|t[üu]ren?)\b/i.test(kurz) && /(?:einschl|inkl|mit|samt)[^,]*$/i.test(kurz.slice(0, alt.index)))) return T && !F ? { typ: 'demontage', was: 'tuer' } : !kurz.replace(alt[0], '').trim() || F || /element/i.test(kurz) ? { typ: 'demontage' } : eigen('Für diese Demontage ist kein Preis hinterlegt.');
     if (/fensterb[aä]nk(?:e|en)?(?![a-zäöüß])/i.test(kurz)) return /au(?:ß|ss)en/i.test(kurz) ? eigen('Für Außenfensterbänke ist kein Preis hinterlegt.') : { typ: 'bank' };
     if (/roll+[aä]den/i.test(kurz)) return { typ: 'rollladen' };
+    if (F && !T && /(?<![a-zäöüß])(?:F|G|EI|T)\s?-?\s?(?:30|60|90)(?!\d)|brandschutz|feuerschutz/i.test(kurz)) return eigen('Für Brandschutzfenster ist kein Preis hinterlegt.', 'Brandschutzfenster');
     if (F && (!T || F.index <= T.index)) return { typ: 'fenster' };
     if (!T) return einheit === 'psch' || einheit === 'h' ? eigen('Für diese Leistung ist kein Preis hinterlegt.') : FENSTER.test(text) ? { typ: '' } : eigen('Das Tool erkennt hier kein Fenster, keine Tür und keinen Rollladen.');
     if (gross) return eigen('Für Türanlagen mit Seitenteilen ist kein Preis hinterlegt.', 'Türanlage');
     const kl = /(?:\bT|\bEI2?)\s?-?\s?(30|60|90)(?!\d)/i.exec(kurz)?.[1] ?? (/feuer|brandschutz/i.test(kurz) ? /(?:\bT|\bEI2?)\s?-?\s?(30|60|90)(?!\d)/i.exec(text)?.[1] : undefined);
-    const mat = /holz-?\s?alu/i.test(kurz) ? 'holzalu' : /\bstahl|metall-?blech/i.test(kurz) ? 'stahl' : /\balu/i.test(kurz) ? 'alu' : /glast[üu]r|ganzglas/i.test(kurz) ? 'glas' : /holz|r[öo]hrenspan|\bHPL|\bCPL/i.test(kurz) ? 'holz' : /kunststoff/i.test(kurz) ? 'kunststoff' : '';
+    // Eine Stahlzarge macht noch keine Stahltür
+    const ohneZarge = kurz.replace(/stahl-?\s?(?:umfassungs|block|eck)?-?zargen?/gi, '');
+    const mat = /holz-?\s?alu/i.test(kurz) ? 'holzalu' : /\bstahl|metall-?blech/i.test(ohneZarge) ? 'stahl' : /\balu/i.test(kurz) ? 'alu' : /glast[üu]r|ganzglas/i.test(kurz) ? 'glas' : /holz|r[öo]hrenspan|\bHPL|\bCPL/i.test(kurz) ? 'holz' : /kunststoff/i.test(kurz) ? 'kunststoff' : '';
     const zwei = /zwei-?\s?fl|\b2-?\s?fl|\bT\s?-?\s?\d0\s*-\s*2(?!\d)/i.test(kurz), schutz = kl || /feuer|brandschutz|rauchschutz|\bRS\b/i.test(kurz), M = { alu: 'aus Aluminium', holz: 'aus Holz', holzalu: 'in Holz-Alu', glas: 'aus Glas', kunststoff: 'aus Kunststoff' };
     if (schutz) {
       if (zwei) return eigen('Für zweiflüglige Schutztüren ist kein Preis hinterlegt.', 'Feuerschutztür');

@@ -122,3 +122,13 @@ test('Formblatt 221 und 223: Summen stimmen auf den Cent, RTF wird je Position g
   assert.match(x.rtf, new RegExp(F.de(ep).replace('.', '\\.'))); assert.deepEqual(x.fehlt, ['01.0020']);
   assert.throws(() => F.fuelle223(zeile('9.9'), r, 'x', 'y'));
 });
+test('Brandschutz: F30-Fenster und Holztür mit Stahlzarge bekommen nie den Preis eines anderen Elements', () => {
+  const L = t => globalThis.Lesen.leistung(t, 'Stk'), v = t => globalThis.Preise.vorschlag(t, 'Stk')?.id;
+  assert.equal(L('F30 Fenster').typ, 'eigen'); assert.equal(L('Holzfenster zweiflüglig').typ, 'fenster');
+  assert.equal(L('Holzbrandschutztüren mit Stahlzarge (T30, T30 RS)').typ, 'eigen');
+  assert.equal(L('Feuerschutztür T30 aus Stahl mit Stahlzarge').typ, 'brandtuer'); assert.equal(L('Innentür Holz mit Stahlzarge').typ, 'innentuer');
+  assert.equal(v('F30 Fenster'), 'f30fenster'); assert.equal(v('Holzbrandschutztüren mit Stahlzarge (T30, T30 RS)'), 'holzbrand');
+  assert.equal(v('Stahlzargen für Mauerwerk u. GK-Wände'), 'stahlzarge'); assert.equal(v('Holztürblätter mit Schallschutz'), 'tuerblatt');
+  assert.equal(v('Holztür T90 mit Stahlzarge'), undefined); assert.equal(v('Türblatt kürzen'), undefined);
+  assert.equal(globalThis.Preise.ANGABEN.brandtuer.kl, undefined);
+});
