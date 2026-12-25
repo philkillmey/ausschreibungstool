@@ -48,6 +48,7 @@ Prüfwert mit den Startwerten: 62.938,66 € netto bei 2 offenen Positionen (01.
 - Weicht die Kalkulation vom LV-Text ab, steht das in der Freigabe und im PDF.
 - Das PDF trägt „ENTWURF, NICHT ABGEBEN“, solange Beispielpreise oder der Beispielauftrag im Spiel sind.
 - Der Auftragswert „grob“ ist Stückzahl mal Richtpreis. Richtpreise und Gewinnanteil dienen nur der Übersicht und fließen nie in ein Angebot.
+- Gestaltung: ruhig und schlicht in Richtung Apple, ohne fremde Logos oder Schriften. Ein Stilblock oben in `index.html`, Farben nur über die Variablen, Abstände im 4er-Raster, ein Hauptknopf je Ansicht (`.go`), Nebenaktionen als `.still`, Hinweise als `.warn`. Klickflächen mindestens 44 px, Schrift in Feldern 16 px, hell und dunkel und bei 390 px prüfen.
 - Keine Ausschreibung verschwindet still: Aussortierte bleiben mit Grund einsehbar.
 
 ## Nächste Schritte
