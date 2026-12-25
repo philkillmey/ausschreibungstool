@@ -2,7 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import '../orte.js';
 import '../filter.js';
+import '../preise.js';
+import '../formblatt.js';
 import '../lesen.js';
 import { pruefeWebseite } from '../werkzeuge/webseite-pruefen.mjs';
 const L = globalThis.Lesen, V = globalThis.VergabeFilter, jetzt = new Date('2026-12-25T12:00:00Z');
@@ -86,4 +89,36 @@ test('Unterlagen: nur die neueste Version, nur erlaubte Plattform', async () => 
   assert.equal(neuesteVersion('<table></table>'), undefined);
   assert.equal(kannHolen('https://www.sachsen-vergabe.de/NetServer/PublicationControllerServlet?function=Detail'), true);
   for (const u of ['https://www.evergabe.de/unterlagen/1', 'https://www.sachsen-vergabe.de.example.com/NetServer/', 'http://127.0.0.1/NetServer/', 'kein link']) assert.equal(kannHolen(u), false);
+});
+
+test('Region: Umkreis, Bundesländer und ungenaue Orte', () => {
+  const { umkreis, kreis, KREISE } = globalThis.Orte, F = globalThis.VergabeFilter, frist = new Date(Date.now() + 30 * 864e5).toISOString(), t = nuts => ({ titel: 'Fenster', nuts, frist });
+  assert.equal(Object.keys(KREISE).length, 400);
+  assert.equal(kreis('01067'), 'DED21'); assert.equal(kreis('09111'), 'DED41'); assert.equal(umkreis('99999', 50), null);
+  assert.ok(umkreis('01067', 50).includes('DED2F') && !umkreis('01067', 50).includes('DED51'));
+  assert.ok(umkreis('01067', 150).includes('DED51')); assert.ok(F.START.every(k => KREISE[k]));
+  assert.equal(F.pruefe(t(['DE212']), umkreis('80331', 50)).passt, true); assert.equal(F.pruefe(t(['DE212'])).passt, false);
+  assert.equal(F.pruefe(t(['DED'])).passt, true); assert.equal(F.pruefe(t(['DE2'])).passt, false);
+});
+test('Preisvorschläge: eigene zuerst, nie für Demontage oder falsche Einheit', () => {
+  const v = globalThis.Preise.vorschlag, eigen = [{ id: 'a', name: 'Obentürschließer', typ: 'eigen', preis: '300' }], db = [{ name: 'Obentürschließer', einheit: 'Stk', preis: '280' }];
+  assert.equal(v('Obentürschließer 1-flg, nachrüsten', 'Stk', eigen, db).art, 'eigen');
+  assert.equal(v('Obentürschließer 1-flg, nachrüsten', 'Stk', [], db).art, 'db');
+  assert.equal(v('Obentürschließer 1-flg, nachrüsten', 'Stk').id, 'schliesser');
+  assert.equal(v('Obentürschließer 2-flg nachrüsten', 'Stk'), null); assert.equal(v('Obentürschließer demontieren', 'Stk'), null);
+  assert.equal(v('Fensterbank außen, Aluminium', 'Stk'), null); assert.equal(v('Fensterbank außen, Aluminium', 'm').id, 'aussenbank');
+  assert.equal(v('Fensterbank außen, Metall, ausbauen', 'm'), null);
+});
+test('Formblatt 221 und 223: Summen stimmen auf den Cent, RTF wird je Position gefüllt', () => {
+  const F = globalThis.Formblatt, w = { lohn: 18.5, z_lohn: 235, z_material: 22, lgk: 80, lnk: 5, bgk: 6, wb: 1, wl: 1, g: 5 };
+  const lohn = 1.5 * 18.5, zl = lohn * 2.35, ep = Math.round((230 * 1.22 + lohn + zl) * 100) / 100;
+  const r = F.rechne([{ oz: '01.0010', text: 'x', qty: 7, unit: 'Stk', ep, min: 90, lohn, zl }, { oz: '01.0020', text: 'y', qty: 1, unit: 'psch', ep: 300, fertig: true }], w);
+  const c = n => Math.round(n * 100) / 100;
+  assert.deepEqual(r.fehler, []); assert.equal(r.netto, c(ep * 7 + 300)); assert.equal(c(r.loehne + r.stoffe + r.sonst), r.netto);
+  for (const z of r.zeilen) assert.equal(c(z.loehne + z.stoffe + z.sonst), z.ep);
+  assert.equal(c(r.agkL + 13), c(r.zKl)); assert.equal(r.agkS, 9); assert.deepEqual(r.ohneStd, ['01.0020']);
+  assert.equal(F.rechne([], { ...w, z_material: 10 }).fehler.length, 1); assert.equal(F.rechne([], { ...w, lgk: NaN }).fehler.length, 1);
+  const zeile = oz => '\\pard ' + oz + '.\\cell' + ' x\\cell'.repeat(9) + '\\row ', x = F.fuelle223(zeile('1.10') + zeile('9.9'), r, 'Müller', '1.1.2027');
+  assert.match(x.rtf, new RegExp(F.de(ep).replace('.', '\\.'))); assert.deepEqual(x.fehlt, ['01.0020']);
+  assert.throws(() => F.fuelle223(zeile('9.9'), r, 'x', 'y'));
 });

@@ -46,3 +46,9 @@ export function leistungsverzeichnis(zip) {
   const gaeb = nur(n => /\.x8[13]$/i.test(n));
   return gaeb.length ? gaeb : nur(n => /\.pdf$/i.test(n) && /(?:^|[\/_ -])LV(?=[_ .-])|leistungsverz|leistungsbeschr/i.test(n));
 }
+
+// Die Preis-Formblätter des Auftraggebers: 221 als ausfüllbares PDF, 223 als RTF mit eingetragenen Positionen
+export function formulare(zip) {
+  const eins = re => { const e = Object.values(fflate.unzipSync(new Uint8Array(zip), { filter: x => x.originalSize < 2e7 && re.test(x.name) }))[0]; return e && Buffer.from(e).toString('base64'); };
+  return { f221: eins(/221[^/]*\.pdf$/i), f223: eins(/223[^/]*\.rtf$/i) };
+}

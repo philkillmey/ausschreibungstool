@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import '../orte.js';
 import '../filter.js';
 import '../lesen.js';
 

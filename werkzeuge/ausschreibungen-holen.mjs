@@ -1,15 +1,16 @@
 // Holt Bekanntmachungen vom Bekanntmachungsservice des Bundes und schreibt passende nach daten/ausschreibungen.js.
 // Aufruf: node werkzeuge/ausschreibungen-holen.mjs [Tage zurück, Standard 45]
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
+import '../orte.js';
 import '../filter.js';
 import '../lesen.js';
 
 const API = 'https://oeffentlichevergabe.de/api/';
 // Der Starter gibt einen eigenen Speicherort vor
 const ZIEL = process.env.ZIEL || new URL('../daten/ausschreibungen.js', import.meta.url);
-const { pruefe, REGIONEN } = globalThis.VergabeFilter;
-const ALLE = Object.keys(REGIONEN), jetzt = new Date();
+const { pruefe, REGIONEN } = globalThis.VergabeFilter, { kreis } = globalThis.Orte;
+const jetzt = new Date();
 const zurueck = Number(process.argv[2] ?? 45);
 if (!(zurueck >= 1 && zurueck <= 120)) throw new Error('Tage bitte als Zahl zwischen 1 und 120 angeben');
 
@@ -56,12 +57,7 @@ await parallel(Array.from({ length: zurueck }, (_, i) => new Date(jetzt - (i + 1
   }
 });
 
-// Welche PLZ in welchem Landkreis liegt, lernt das Skript aus den Adressen aller Bekanntmachungen
-const plz = {};
-for (const m of [verfahren, beendet]) for (const r of m.values())
-  for (const a of [...(r.parties ?? []).map(p => p.address), ...(r.tender?.items ?? []).map(i => i.deliveryAddress)])
-    if (/^\d{5}$/.test(a?.postalCode) && REGIONEN[a.region]) (plz[a.postalCode] ??= {})[a.region] = (plz[a.postalCode][a.region] ?? 0) + 1;
-const kreis = p => Object.entries(plz[p] ?? {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+// Gespeichert wird ganz Deutschland. Die Region wählt der Nutzer in der App, ohne neuen Abruf.
 const treffer = [];
 for (const r of verfahren.values()) {
   const t = r.tender ?? {};
@@ -86,35 +82,50 @@ for (const r of verfahren.values()) {
       wert: (los.value ?? (t.lots.length === 1 ? t.value : null))?.amount || undefined,
       url: (t.documents ?? []).find(d => !d.relatedLots || d.relatedLots.includes(los.id))?.url
     };
-    if (x.nuts.every(n => n === 'DED')) {
-      const p = /\b\d{5}\b/.exec(items.map(i => i.deliveryAddress?.locality).join(' '))?.[0];
-      if (kreis(p)) x.nuts = [kreis(p)];
+    if (!x.nuts.some(n => REGIONEN[n])) {
+      const p = [...items.map(i => `${i.deliveryAddress?.postalCode ?? ''} ${i.deliveryAddress?.locality ?? ''}`).join(' ').matchAll(/\b\d{5}\b/g)].map(m => kreis(m[0])).find(Boolean);
+      if (p) x.nuts = [p];
+      // Nur wenn der Sitz des Auftraggebers zur groben Angabe passt
+      else { const a = kreis(k.postalCode); if (a && x.nuts.every(n => a.startsWith(n))) { x.nuts = [a]; x.ortAg = true; } }
     }
-    if (x.nuts.some(n => n.startsWith('DED')) && pruefe(x, ALLE, jetzt).pro.some(p => !Object.values(REGIONEN).includes(p))) treffer.push(x);
+    if (x.nuts.every(n => n.startsWith('DE')) && pruefe(x, [], jetzt).punkte > 0) treffer.push(x);
   }
 }
 
-// Die Abgabefrist steht nur in der ausführlichen XML-Fassung
-const xml = new Map();
+// Die Abgabefrist steht nur in der ausführlichen XML-Fassung. Eine veröffentlichte Fassung ändert sich nicht mehr, deshalb reicht ein Abruf je Fassung.
+const MERK = process.env.MERK;
+let alt = {}; if (MERK) try { alt = JSON.parse(await readFile(MERK, 'utf8')); } catch { /* erster Abruf */ }
+const fristen = {};
 await parallel(new Set(treffer.map(t => t.notiz)), async id => {
-  try { xml.set(id, (await hole(`notices/${id}?format=eforms`))?.toString() ?? ''); } catch (e) { fehler.push(e.message); }
-});
+  if (alt[id]) { fristen[id] = alt[id]; return; }
+  try {
+    const xml = (await hole(`notices/${id}?format=eforms`))?.toString() ?? '', f = {};
+    for (const s of xml.split('<cac:ProcurementProjectLot>').slice(1)) {
+      const frist = tag => {
+        const p = new RegExp(`<cac:${tag}>(.*?)</cac:${tag}>`, 's').exec(s)?.[1];
+        const d = /<cbc:EndDate>(\d{4}-\d\d-\d\d)/.exec(p ?? '')?.[1], z = /<cbc:EndTime>([^<]+)/.exec(p ?? '')?.[1];
+        return d && `${d}T${z ?? '00:00:00+01:00'}`;
+      };
+      const a = frist('TenderSubmissionDeadlinePeriod'), b = a ? null : frist('ParticipationRequestReceptionPeriod'), los = /^\s*<cbc:ID[^>]*>([^<]+)</.exec(s)?.[1];
+      if (los && (a || b)) f[los] = a ? { frist: a } : { frist: b, teilnahme: true };
+    }
+    if (xml) fristen[id] = f;
+  } catch (e) { fehler.push(e.message); }
+}, 6);
+if (MERK) await writeFile(MERK, JSON.stringify(fristen));
 for (const t of treffer) {
-  const lose = (xml.get(t.notiz) ?? '').split('<cac:ProcurementProjectLot>').slice(1);
-  const s = lose.find(l => new RegExp(`^\\s*<cbc:ID[^>]*>${t.los}<`).test(l)) ?? '';
-  const frist = tag => {
-    const p = new RegExp(`<cac:${tag}>(.*?)</cac:${tag}>`, 's').exec(s)?.[1];
-    const d = /<cbc:EndDate>(\d{4}-\d\d-\d\d)/.exec(p ?? '')?.[1], z = /<cbc:EndTime>([^<]+)/.exec(p ?? '')?.[1];
-    return d && `${d}T${z ?? '00:00:00+01:00'}`;
-  };
-  t.frist = frist('TenderSubmissionDeadlinePeriod');
-  if (!t.frist) { t.frist = frist('ParticipationRequestReceptionPeriod'); if (t.frist) t.teilnahme = true; }
+  Object.assign(t, fristen[t.notiz]?.[t.los]);
   if (!t.frist) { const f = globalThis.Lesen.fristAusText(t.text, jetzt); if (f.frist) { t.frist = f.frist; t.fristText = f.art; if (f.teilnahme) t.teilnahme = true; } }
   t.nummer = globalThis.Lesen.nummer(t.text);
   // Die Verzeichnis-Links von evergabe.de sind in den Daten defekt, der richtige Link steht im Text
   if (/evergabe\.de\/auftraege\/suche/.test(t.url ?? '')) t.url = /https:\/\/www\.evergabe\.de\/unterlagen\/[\w-]+/.exec(t.text)?.[0];
   t.aufgehoben = /aufgehoben wurde/.test(t.text);
-  if (t.text.length > 4000) t.text = t.text.slice(0, 4000) + ' …';
+  if (t.text.length > 4000) {
+    // Steht der Fensterbezug erst weiter hinten, bleibt diese Stelle erhalten
+    const ganz = t.text, i = ganz.slice(4000).search(globalThis.VergabeFilter.WORT);
+    t.text = ganz.slice(0, 4000) + ' …';
+    if (i >= 0 && !globalThis.VergabeFilter.WORT.test(t.text)) t.text += '\n' + ganz.slice(4000 + Math.max(0, i - 150), 4000 + i + 150) + ' …';
+  }
   delete t.notiz; delete t.los;
 }
 
@@ -122,5 +133,5 @@ if (!gelesen) throw new Error('Keine Bekanntmachung gelesen, alte Datei bleibt u
 const liste = treffer.filter(t => !t.aufgehoben && (!t.frist || new Date(t.frist) > jetzt)).sort((a, b) => a.id < b.id ? -1 : 1);
 await writeFile(ZIEL, '// Automatisch erzeugt von werkzeuge/ausschreibungen-holen.mjs. Quelle: oeffentlichevergabe.de\nwindow.AUSSCHREIBUNGEN = '
   + JSON.stringify({ stand: jetzt.toISOString(), gelesen, tage: zurueck, luecken: fehler.length, liste }, null, 1) + ';\n');
-console.log(`${gelesen} Bekanntmachungen gelesen, ${liste.length} offene Lose mit Fensterbau in Sachsen gespeichert.`);
+console.log(`${gelesen} Bekanntmachungen gelesen, ${liste.length} offene Lose mit Fensterbau in Deutschland gespeichert.`);
 if (fehler.length) console.log(`${fehler.length} Abrufe fehlgeschlagen, die Liste kann Lücken haben:\n` + fehler.join('\n'));

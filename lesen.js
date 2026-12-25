@@ -130,8 +130,9 @@ globalThis.Lesen = (() => {
   const TUER = /t(?:ü|ue)r(?:e|en)?(?![a-zäöüß])|t(?:ü|ue)r-?(?:element|anlage|blatt mit zarge)/i;
   const FENSTER = /(?<!dach)fenster(?:elemente?n?|anlagen?|t[üu]r(?:en?)?|n|s)?(?![a-zäöüß])/i;
   const NEBEN = /^\W*(?:zulage|mehrpreis|aufpreis|bedarfsposition zulage|baustellen|bemusterung|muster|werk(?:statt)?-?(?:planung|zeichnung)|technische bearbeitung|dokumentation|revision|statische?|nachweise?|wartung|reinigung|wiedereinbau|wieder einbau|anstrich|stundenl|facharbeiter|helfer|monteur|ger[üu]st|schutz(?!t)|t[üu]r-?(?:schlie|stopp|zarge|dr[üu]ck|puffer|band|b[äa]nder|spion|schild|blatt(?! mit))|oben-?t[üu]rschl|dr[üu]cker|profilzylinder|schlie(?:ß|ss)|zarge|beschl[äa]g)/i;
+  const kurztext = text => (text ?? '').replace(/\u00ad/g, '').trim().split(/(?<!\b(?:m|u|f|z|o|d|ca|inkl|einschl|incl|flg|fl|kompl|bzw|ggf|evtl|vorh|best|teilig|Gl|Alu))\.\s+(?=[A-ZÄÖÜ])/)[0].slice(0, 160);
   function leistung(text, einheit) {
-    const kurz = text.replace(/\u00ad/g, '').trim().split(/(?<!\b(?:m|u|f|z|o|d|ca|inkl|einschl|incl|flg|fl|kompl|bzw|ggf|evtl|vorh|best|teilig|Gl|Alu))\.\s+(?=[A-ZÄÖÜ])/)[0].slice(0, 160), eigen = (grund, art) => ({ typ: 'eigen', grund, art });
+    const kurz = kurztext(text), eigen = (grund, art) => ({ typ: 'eigen', grund, art });
     const alt = /demontage|demontieren|\bausbau(?:en)?\b|abbruch|abbrechen|r[üu]ckbau/i.exec(kurz), F = FENSTER.exec(kurz), T = TUER.exec(kurz);
     if (NEBEN.test(kurz)) return eigen('Für diese Nebenleistung ist kein Preis hinterlegt.');
     const gross = /(?<!\d)(?:[3-9]|1\d)\s?-\s?teilig|seitenteil/i.test(kurz) || !!T && !F && /zwei-?\s?fl|\b2-?\s?fl/i.test(kurz);
@@ -159,5 +160,5 @@ globalThis.Lesen = (() => {
     if (innen || mat === 'holz') return !mat || mat === 'holz' ? { typ: 'innentuer' } : eigen(`Für Innentüren ${M[mat]} ist kein Preis hinterlegt.`, 'Innentür');
     return eigen('Aus dem Text geht nicht hervor, ob es eine Haustür oder eine Innentür ist.', 'Tür');
   }
-  return { leistung, ortszeit, fristAusText, nummer, sauber, positionen, umfang, liste, gaeb, pdf, norm };
+  return { leistung, kurztext, ortszeit, fristAusText, nummer, sauber, positionen, umfang, liste, gaeb, pdf, norm };
 })();

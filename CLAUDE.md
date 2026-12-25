@@ -11,9 +11,15 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 - `lesen.js`: Fristen, Vergabenummern, Positionen aus Text, GAEB XML und PDF. Gilt für App, Abruf und Webseiten-Prüfung.
 - `tests/lesen.test.mjs`: Aufruf `node --test tests/lesen.test.mjs`.
 - `index.html`: die komplette App, ohne Build-Schritt. Lässt sich auch direkt öffnen, dann ohne Webseiten-Prüfung.
-- `filter.js`: Regeln, welche Bekanntmachung passt (Region, CPV-Nummern, Wörter). Gilt für App und Abrufskript.
+- `filter.js`: Regeln, welche Bekanntmachung passt (Region, CPV-Nummern, Wörter). Gilt für App und Abrufskript. Braucht vorher `orte.js`.
+- `orte.js`: 400 Landkreise mit NUTS-Code und PLZ-Umkreissuche (`umkreis(plz, km)`), erzeugt aus offenen Daten, nicht von Hand ändern. Ein Kreis zählt, wenn mindestens die Hälfte seiner PLZ im Umkreis liegt.
+- Region: `daten/ausschreibungen.js` enthält ganz Deutschland, gefiltert wird in der App (`S.reg` Codes, `S.ro` Beschriftung). Eine neue Region wirkt deshalb sofort, ohne neuen Abruf.
+- `preise.js`: Preisvorschläge für Positionen ohne Preis. Reihenfolge: eigener Artikel, eingelesene Preisdatenbank (`S.db`), eingebaute Marktwerte mit Quelle. Gilt erst nach Klick auf „Übernehmen“ (`p.o.kat`, `p.o.ep` mit `p.o.qu`, `p.o.db`). sirAdos und BKI sind kostenpflichtig, nichts daraus fest einbauen.
+- `formblatt.js`: Formblätter 221 und 223. Füllt die Originale aus den Unterlagen (221 PDF, 223 RTF), sonst entsteht in der App ein Blatt zum Übertragen. Die Allgemeinen Geschäftskosten ergeben sich als Rest aus den Zuschlägen, die Summen müssen auf den Cent zum Angebot passen.
+- Lieferantenanfrage (`anfrage()`): erstellt Liste (CSV, PDF) und E-Mail-Entwurf, verschickt nie selbst. Antworten werden über die Positionsnummer eingelesen (`p.o.lp`, ersetzt den Materialpreis).
+- Testdaten (`testAn()`): erfundene Artikel, Firma und Lieferant mit „Test:“, beim ersten Start ohne eigene Daten aktiv. Das PDF bleibt damit ein Entwurf.
 - `werkzeuge/ausschreibungen-holen.mjs`: holt echte Bekanntmachungen und überschreibt `daten/ausschreibungen.js`. Aufruf: `node werkzeuge/ausschreibungen-holen.mjs 45` (in der Cloud-Umgebung mit `NODE_USE_ENV_PROXY=1` davor).
-- Geteilte Vorschau auf claude.ai: https://claude.ai/artifact/2byrm23M5jagtx5MMVxa5P. Enthält `index.html`, `filter.js`, `lesen.js`, `lib/` und einen festen Datenstand. `GETEILT` in `index.html` schaltet dort auf PDF-Vorschau statt Download um. Keine Firmendaten hineinschreiben.
+- Geteilte Vorschau auf claude.ai: https://claude.ai/artifact/2byrm23M5jagtx5MMVxa5P. Enthält `index.html`, `orte.js`, `filter.js`, `lesen.js`, `preise.js`, `formblatt.js`, `lib/` und einen festen Datenstand. `GETEILT` in `index.html` schaltet dort auf PDF-Vorschau statt Download um. Keine Firmendaten hineinschreiben.
 - `lib/`: fremde Bausteine, siehe `lib/LIZENZEN.md`.
 - Firmendaten: `S.kat` (eigene Artikel), `S.p`/`S.own` (Standardpreise), `S.fi` (Firma). Mit Starter zusätzlich in `daten/lokal/firma.json`, der neuere Stand gewinnt. `artikel()` wählt den ersten passenden Artikel, sonst gilt der Standardpreis. Art „eigen“ ist ein fertiger Preis ohne Zuschläge und wird nie automatisch gewählt.
 - „Angebot erstellen“ (`weiter()`): bereitet Positionen aus der Bekanntmachung vor (`vorschlag()`, `umfang()` in `lesen.js`, Kennzeichen `kurz`), führt durch offene Positionen und öffnet am Ende die Freigabe. Solange `kurz` gilt, bleibt das PDF ein Entwurf.
@@ -37,7 +43,7 @@ Tool für einen Fensterbaubetrieb (Fenster, Haustüren, Rollläden, Montage) im 
 ## Rechenweg
 Einheitspreis = Material + Lohn + Material × Zuschlag Material + Lohn × Zuschlag Lohn, auf Cent gerundet.
 Lohn = Minuten / 60 × Mittellohn. Gesamtpreis = Einheitspreis × Menge. Danach 19 % MwSt.
-Prüfwert mit den Startwerten: 62.938,66 € netto bei 2 offenen Positionen (01.0030 ohne Material, 01.0040 mit zu niedrigem Uw). Position 01.0010: 940,46 € Einheitspreis.
+Prüfwert mit den Startwerten, ohne Testdaten (mit Testdaten 69.409,50 € bei 1 offenen Position): 62.938,66 € netto bei 2 offenen Positionen (01.0030 ohne Material, 01.0040 mit zu niedrigem Uw). Position 01.0010: 940,46 € Einheitspreis.
 
 ## Regeln, die bleiben müssen
 - Preise entstehen nur aus festen Formeln, nie aus einer KI-Schätzung. KI darf Texte lesen und zuordnen.
@@ -60,4 +66,4 @@ Prüfwert mit den Startwerten: 62.938,66 € netto bei 2 offenen Positionen (01.
 3. Preisbasis mit echten Werten füllen und gegen ein altes, bereits kalkuliertes Angebot prüfen.
 4. GAEB: X83 ist mit vier echten Dateien vom SIB getestet, X81 noch nicht. X84-Ausgabe nur mit echten Beispieldateien entwickeln und mit einem GAEB-Prüfprogramm testen.
 5. Lange LV-Texte per KI auslesen, mit Anzeige der Fundstelle.
-6. Formblätter 213 und 221 bis 223, danach Preisanfragen an Lieferanten.
+6. Formblatt 213 (Angebotsschreiben). 221 und 223 sind mit je einem Original vom SIB getestet, Zeitansätze für Festpreise fehlen noch. 222 entfällt, wenn 221 abgegeben wird.
